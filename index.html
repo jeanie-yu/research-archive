@@ -1,0 +1,2905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Research Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+@font-face {
+  font-family: "Milling Triplex";
+  src: url("fonts/MillingTrial-Triplex1.5mm.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+/* Layout: one ruled table system. Left 35% holds fixed information or controls, right 65% holds content that moves.
+   Single light theme by choice: white paper, black type, #555 placeholders. */
+:root {
+  --bg: #ffffff;
+  --ink: #111111;
+  --mute: #737373;
+  --rule: #111111;
+  --hair: #dcdcdc;
+  --ph: #555555;
+  --neon-yellow: #fff35c;
+  --neon-blue: #7df9ff; /* light cyan */
+  --hl-pink: rgb(255, 182, 193);  /* reading highlights, from the G R I D sketch */
+  --hl-green: rgb(207, 255, 4);
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --title: "Milling Triplex", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --poster: Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --gutter: clamp(16px, 4vw, 64px);
+  --thumb-size: 136px;
+  --slot: 224px;
+  --label: 10.5px;
+}
+
+* { box-sizing: border-box; }
+/* Reserve the scrollbar's space on every view, so the scrolling article page and the fixed
+   workspace lay out at exactly the same width */
+html { scrollbar-gutter: stable; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 13px; line-height: 1.35; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+h1, h2, h3, p { margin: 0; }
+
+.page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  padding-block: 22px 72px;
+}
+
+.lbl { font-size: var(--label); letter-spacing: 0.06em; text-transform: uppercase; }
+.mute { color: var(--mute); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Top bar */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-bottom: 44px;
+}
+.nav { display: flex; gap: 10px; align-items: baseline; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+.nav button { color: var(--mute); text-underline-offset: 5px; }
+.nav button:hover { color: var(--ink); }
+.nav button[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; }
+.nav-about { margin-left: auto; } /* About sits on the right end of the top bar */
+.nav sup { font-size: 9px; margin-left: 2px; display: inline-block; } /* inline-block keeps the underline off the count */
+/* About */
+.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 48px; border-top: 1px solid var(--ink); padding-top: 14px; }
+.about-text p { font-size: 15px; line-height: 1.45; max-width: 58ch; }
+.about-text p + p { margin-top: 14px; }
+.about-text a, .about-text a:visited { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.about-text a:hover { color: var(--mute); }
+.about-list { margin: 0; padding: 0; list-style: none; }
+.about-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+.about-list li:first-child { padding-top: 0; }
+.about-list .desc { grid-column: 2; color: var(--mute); }
+@media (max-width: 760px) { .about { grid-template-columns: minmax(0, 1fr); } }
+.tray { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.tray-slot { display: inline-flex; gap: 6px; align-items: baseline; max-width: 22ch; }
+.tray-slot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tray-slot button { color: var(--mute); }
+.tray-slot button:hover { color: var(--ink); }
+.tray-empty { color: var(--hair); }
+
+/* Buttons: text with a hairline box, never rounded */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  border: 1px solid var(--ink); padding: 7px 11px; line-height: 1.2;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: var(--ink); color: var(--bg); }
+.btn.primary { background: var(--ink); color: var(--bg); }
+.btn.primary:hover:not(:disabled) { background: var(--bg); color: var(--ink); }
+.btn:disabled { border-color: var(--hair); color: var(--hair); cursor: default; }
+.btn[data-locked] { pointer-events: none; cursor: default; }
+.link { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; text-underline-offset: 3px; }
+.link:hover:not(:disabled) { text-decoration: underline; }
+.link:disabled { color: var(--hair); cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+
+/* Masthead */
+.mast { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: start; margin-bottom: 44px; }
+.mast h1 {
+  font-family: var(--title);
+  font-size: clamp(28px, 3.4vw, 46px); font-weight: 400; line-height: 0.98;
+  letter-spacing: -0.02em; text-transform: uppercase; text-wrap: balance;
+}
+.mast h1 span { display: block; }
+.mast-meta { display: flex; align-items: start; gap: 28px; }
+.mast-meta dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 2px 16px; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.mast-meta dt { color: var(--mute); }
+.mast-meta dd { margin: 0; }
+.dot { width: 11px; height: 11px; border-radius: 50%; background: var(--ink); flex: none; }
+
+/* Browse table */
+.table-row { display: grid; grid-template-columns: 64px minmax(0, calc(35% - 64px)) minmax(0, 65%); }
+/* Cover key, at the right end of the header line: a tiny specimen of each cover rule. */
+.thead-art { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
+.cover-key { display: flex; gap: 12px; flex-wrap: wrap; color: var(--mute); }
+.cover-key > span { display: inline-flex; align-items: baseline; gap: 5px; }
+.cover-key b { font-family: var(--poster); font-weight: 700; color: var(--ink); line-height: 1; }
+.cover-key .ck-size { font-size: 15px; }
+.cover-key .ck-size small { font-size: 9px; font-weight: 500; text-transform: none; margin-right: 1px; }
+.cover-key .gw { background: var(--hl-pink); padding: 0 2px; }
+.cover-key .gl { background: var(--hl-green); padding: 0 2px; text-transform: none; }
+.thead { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.cat { border-bottom: 1px solid var(--rule); padding-block: 16px 14px; }
+.cat-no { font-variant-numeric: tabular-nums; padding-top: 1px; }
+.cat-info { padding-right: 24px; min-width: 0; display: flex; flex-direction: column; }
+.cat-title { display: flex; gap: 10px; align-items: baseline; margin-bottom: 8px; font-size: 14px; font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; }
+.cat-desc { margin: 0 0 10px; max-width: 40ch; }
+/* Keywords sit on the same line as the row's scroll bar (the .pos row is 20px tall) */
+.cat-kw { margin-top: auto; height: 20px; line-height: 20px; font-size: 9.5px; letter-spacing: 0; text-transform: uppercase; color: var(--mute); white-space: nowrap; overflow: hidden; }
+.cat-kw b { font-weight: 400; color: var(--ink); margin-right: 6px; }
+
+.articles { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.strip-wrap { position: relative; container-type: inline-size; }
+.strip { display: flex; padding-block: 6px; margin-block: -6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.strip::-webkit-scrollbar { display: none; }
+.strip.dragging { cursor: grabbing; }
+.strip.dragging .art { pointer-events: none; }
+
+.art { flex: none; width: max(var(--thumb-size) + 16px, (100cqw - var(--thumb-size)) / 4); /* five squares fill the row */ display: flex; align-items: flex-start; gap: 8px; }
+.sq { display: block; flex: none; background: var(--ph); }
+.art .sq { width: var(--thumb-size); height: var(--thumb-size); transition: transform 160ms; }
+/* Cover: the article's most used words, A to Z, sized by frequency, with the grid highlights */
+.sq.cover { background: var(--bg); outline: 1px solid var(--ink); outline-offset: -1px; container-type: size; overflow: hidden; padding: 4px 4px 0; font-family: var(--poster); font-size: 0; line-height: 0.98; color: var(--ink); text-align: left; }
+.sq.cover b { font-weight: inherit; white-space: nowrap; }
+/* 02 Psychology of Order swaps the highlight pair: light purple for pink, amber (#FFBD00) for green. */
+[data-cat="1"] { --hl-pink: rgb(214, 190, 255); --hl-green: rgb(255, 189, 0); }
+/* 03 Visual Perception & Attention: yellow (#FCFF00) for pink, dark turquoise (#00CED1) for green. */
+[data-cat="2"] { --hl-pink: rgb(252, 255, 0); --hl-green: rgb(0, 206, 209); }
+/* 04 Asymmetry & Disorder: pink (#FF6EC7) for pink, light blue (#A3C2DF) for green. */
+[data-cat="3"] { --hl-pink: rgb(255, 110, 199); --hl-green: rgb(163, 194, 223); }
+/* 05 Natural & Organic Systems: warm yellow (#FFD65C) for pink, cobalt blue (#6E8CFF) for green. */
+[data-cat="4"] { --hl-pink: rgb(255, 214, 92); --hl-green: rgb(110, 140, 255); }
+/* 06 History of the Grid: red-orange (#FF542E, #FF4B33 mixed 10% toward orange #FFA500) for pink, lavender (#CFCFE6) for green. */
+[data-cat="5"] { --hl-pink: rgb(255, 84, 46); --hl-green: rgb(207, 207, 230); }
+/* 07 Breaking the Grid: lime green (#8CF26B) for pink, peach (#FFC8A8) for green. */
+[data-cat="6"] { --hl-pink: rgb(140, 242, 107); --hl-green: rgb(255, 200, 168); }
+.sq.cover .gw { background: var(--hl-pink); }
+.sq.cover .gl { background: var(--hl-green); font-style: normal; }
+.art-side { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.num { font-family: var(--title); font-size: 13px; font-variant-numeric: tabular-nums; text-underline-offset: 3px; padding: 1px 3px 0; margin-left: -3px; line-height: 1.25; }
+.art:focus-visible .sq { transform: scale(1.08); }
+.art-zoom { position: fixed; z-index: 59; pointer-events: none; transform: scale(0.334); opacity: 0; transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out, left 320ms cubic-bezier(0.22, 1, 0.36, 1), top 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.art-zoom.open { transform: scale(1); opacity: 1; }
+.art-zoom .sq { width: 100%; height: 100%; }
+/* Hover label: the article title in a button-style box that follows the pointer */
+.art-tip { position: fixed; z-index: 60; pointer-events: none; max-width: 320px; background: var(--bg); border: 1px solid var(--ink); padding: 7px 11px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.3; }
+.art-tip .ws { background: var(--neon-yellow); padding: 1px 3px; margin-left: -3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.art:focus-visible { outline: none; }
+.art:focus-visible .sq { outline: 1px solid var(--ink); outline-offset: 3px; }
+.art.is-current .num { text-decoration: underline; text-decoration-thickness: 2px; font-weight: 700; }
+/* Number highlights: yellow = in workspace, cyan = selected for compare, yellow with a cyan frame when both */
+.art.in-ws .num { background: var(--neon-yellow); color: var(--ink); }
+/* Covers carry no number, so an article in the workspace gets a yellow frame instead, matching the legend key.
+   It is drawn inside the square, on top of the words, so the scrolling row can't crop it. */
+.art .sq { position: relative; }
+.art.in-ws .sq::after { content: ""; position: absolute; inset: 1px; border: 4px solid var(--neon-yellow); pointer-events: none; z-index: 1; }
+.art.is-compare .num { background: var(--neon-blue); color: var(--ink); }
+.art.in-ws.is-compare .num { background: var(--neon-yellow); color: var(--ink); box-shadow: inset 0 0 0 2px var(--neon-blue); }
+
+.pos { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; font-size: var(--label); letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); font-variant-numeric: tabular-nums; padding-right: 2px; }
+.track { position: relative; height: 1px; background: var(--hair); }
+.track i { position: absolute; top: -1px; height: 3px; background: var(--ink); left: 0; width: 20%; }
+.snav { display: flex; gap: 2px; }
+.snav button { width: 24px; height: 20px; font-size: 13px; line-height: 1; text-align: center; }
+.snav button:disabled { color: var(--hair); cursor: default; }
+
+.foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; font-size: var(--label); letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+.legend-key { display: inline-flex; gap: 6px; align-items: center; }
+.legend-key i { display: inline-block; width: 9px; height: 9px; }
+.legend-key i.k-ws { background: var(--neon-yellow); }
+.legend-key i.k-cmp { background: var(--neon-blue); }
+
+/* Side panel (Browse) */
+.panel {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100%);
+  background: var(--bg); border-left: 1px solid var(--rule);
+  padding: calc(24px + env(safe-area-inset-top, 0px)) calc(28px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) 28px;
+  display: flex; flex-direction: column; gap: 20px; overflow-y: auto;
+  transform: translateX(100%); visibility: hidden;
+  transition: transform 260ms cubic-bezier(.2,.7,.2,1), visibility 0s 260ms; z-index: 20;
+}
+.panel.open { transform: none; visibility: visible; transition: transform 260ms cubic-bezier(.2,.7,.2,1); }
+.panel-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.panel h2 { font-size: 36px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; text-transform: uppercase; }
+.panel h2.long { font-size: 24px; line-height: 1.05; text-wrap: balance; }
+.panel .sq { width: 100%; aspect-ratio: 1; max-width: 100%; max-height: 200px; }
+.fields { margin: 0; display: grid; grid-template-columns: 96px minmax(0, 1fr); }
+.fields dt, .fields dd { margin: 0; padding-block: 8px; border-bottom: 1px solid var(--hair); min-width: 0; }
+.fields dt { font-size: var(--label); letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); padding-top: 9px; }
+.fields dd.empty { color: var(--mute); }
+.menu { display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+.fields:has(+ .menu) > :nth-last-child(-n+2) { border-bottom: 0; }
+.menu button { padding: 10px 0; border-bottom: 1px solid var(--hair); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; display: flex; justify-content: space-between; }
+.menu button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.menu button[aria-pressed="true"] { font-weight: 700; }
+.menu button[aria-pressed="true"] .mark-ws { background: var(--neon-yellow); padding: 1px 4px; margin-left: -4px; }
+.menu button[aria-pressed="true"] .mark-cmp { background: var(--neon-blue); padding: 1px 4px; margin-left: -4px; }
+.pnav { display: flex; justify-content: space-between; margin-top: auto; }
+
+/* Article view (Browse) */
+.detail { display: grid; grid-template-columns: minmax(0, 35%) minmax(0, 65%); }
+/* Article view: the mode nav, the article header and (on desktop) the left column stay put while the text scrolls.
+   --top-h and --head-h are measured in syncSticky(). */
+body.detail-open .top { position: sticky; top: 0; z-index: 6; background: var(--bg); margin: -22px 0 0; padding: 22px 0 44px; }
+.stage-head.detail-head { position: sticky; top: var(--top-h, 0px); z-index: 5; background: var(--bg); margin-bottom: 0; }
+.lens-bar { top: calc(var(--top-h, 0px) + var(--head-h, 0px)) !important; }
+/* In the workspace on desktop the article scrolls inside .stage, under its 54px pinned header */
+.stage .lens-bar { top: 0 !important; }
+@media (min-width: 901px) { body.ws-fixed .stage .lens-bar { top: 54px !important; } }
+@media (min-width: 901px) {
+  .detail-left { position: sticky; top: calc(var(--top-h, 0px) + var(--head-h, 0px)); align-self: start; max-height: calc(100dvh - var(--top-h, 0px) - var(--head-h, 0px)); overflow-y: auto; scrollbar-width: none; padding-bottom: 24px; }
+  .detail-left::-webkit-scrollbar { display: none; }
+}
+.detail > * { padding-top: 16px; min-width: 0; }
+/* The tab bar starts right under the header, exactly where it sits once pinned */
+.detail > :last-child { padding-top: 0; }
+.detail .detail-title { font-size: clamp(24px, 2.4vw, 36px); line-height: 1; margin: 0; overflow-wrap: anywhere; }
+.detail-left { padding-right: 32px; display: flex; flex-direction: column; gap: 22px; }
+.detail-left .sq { width: 100%; max-width: 320px; aspect-ratio: 1; }
+.detail h2 { font-size: clamp(32px, 4vw, 58px); font-weight: 700; line-height: 0.98; letter-spacing: -0.02em; text-transform: uppercase; text-wrap: balance; margin-bottom: 24px; }
+.prose { max-width: 64ch; font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
+.prose.empty { color: var(--mute); }
+
+/* Article lenses (Browse article view): reading highlights in the G R I D sketch's pink + neon green */
+.fields dd a { color: var(--ink); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.lens-bar { position: sticky; top: 0; z-index: 3; background: var(--bg); border-bottom: 1px solid var(--hair); padding-block: 10px; display: flex; flex-direction: column; gap: 8px; }
+.lens-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--label); letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+.lens-key i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: -1px; }
+.lens-body { padding-top: 18px; }
+.lens-body .note { max-width: none; }
+.lens-sec { padding-block: 4px 18px; border-bottom: 1px solid var(--hair); margin-bottom: 18px; display: flex; flex-direction: column; gap: 10px; }
+mark { color: var(--ink); }
+mark.hk { background: var(--hl-pink); }
+mark.hp { background: var(--hl-green); }
+mark.hc { background: var(--neon-blue); }
+mark.hf { background: var(--hl-green); box-shadow: 0 0 0 1px var(--ink); }
+.k-pink { background: var(--hl-pink); }
+.k-green { background: var(--hl-green); }
+.k-cyan { background: var(--neon-blue); }
+.reader { max-width: none; }
+.reader h3 { font-size: var(--label); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 400; padding-top: 10px; margin: 10px 0 10px; border-top: 1px solid var(--hair); }
+.reader h3:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.reader h4 { font-size: 13px; font-weight: 700; margin: 18px 0 6px; }
+.reader p { font-size: 15px; line-height: 1.55; margin: 0 0 1em; }
+.reader p.li { position: relative; padding-left: 1.2em; margin-bottom: 0.4em; }
+.reader p.li::before { content: "•"; position: absolute; left: 0.2em; }
+.reader p:not(.li) + p.li { margin-top: -0.5em; }
+.reader p.li + p:not(.li), .reader p.li + h3, .reader p.li + h4 { margin-top: 1em; }
+.reader p.eq { font-family: var(--poster); font-size: 17px; text-align: center; padding: 6px 0 4px; }
+.wflow { font-family: var(--poster); line-height: 1.02; }
+.wflow button { display: inline; white-space: pre; padding: 0; }
+.wflow button:hover .core { outline: 1px solid var(--ink); }
+.wflow.hl-words .gw .core, .wflow.hl-both .gw .core { background: var(--hl-pink); }
+.wflow.hl-letters .gl, .wflow.hl-both .gl { background: var(--hl-green); }
+.vf { font-family: var(--poster); line-height: 1.02; padding: 4px 0 20px; border-bottom: 1px solid var(--ink); }
+.vf span { display: inline-block; white-space: pre; cursor: default; transition: opacity 160ms; }
+.vf mark { padding: 0 0.06em; }
+.vf.hovering span { opacity: 0.25; }
+.vf.hovering span.hot { opacity: 1; }
+.wflow button.on .core { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.lens-kwic { display: flex; flex-direction: column; font-size: 13px; }
+.lens-kwic .row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; padding-block: 4px; border-bottom: 1px dotted var(--hair); }
+.lens-kwic .L { text-align: right; overflow: hidden; white-space: nowrap; direction: rtl; }
+.lens-kwic .L span { direction: ltr; unicode-bidi: plaintext; }
+.lens-kwic .R { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lens-kwic mark { padding: 0 3px; }
+.kw-cloud button mark { padding: 0 3px; }
+.kw-cloud button.on mark { box-shadow: 0 0 0 1px var(--ink); background: var(--hl-green); }
+.plist button { text-align: left; }
+.plist button:hover, .plist button.on { text-decoration: underline; text-underline-offset: 3px; }
+.plist button.on mark { box-shadow: 0 0 0 1px var(--ink); }
+.simcard { display: grid; grid-template-columns: 56px minmax(0, 1fr) 90px; gap: 14px; padding-block: 12px; border-bottom: 1px solid var(--hair); align-items: start; }
+.simcard .big { font-family: var(--title); font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+.simcard h4 { font-size: 15px; font-weight: 400; line-height: 1.3; margin-bottom: 4px; }
+.simcard a { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); text-underline-offset: 3px; text-align: right; }
+.meter { display: flex; gap: 2px; margin-top: 6px; }
+.meter i { width: 6px; height: 6px; border: 1px solid var(--ink); }
+.meter i.f { background: var(--ink); }
+.lens-pick { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.lens-pick select { border: 1px solid var(--ink); background: var(--bg); padding: 5px 6px; font-size: 12px; max-width: 100%; border-radius: 0; }
+.terms mark { padding: 0 3px; }
+.vposter { border-top: 2px solid var(--ink); }
+.vt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 32px; padding: 20px 0 28px; border-bottom: 1px solid var(--ink); }
+.vt-cell { display: flex; flex-direction: column; gap: 10px; text-align: left; min-width: 0; transition: opacity 160ms; }
+.vt-k { display: flex; justify-content: space-between; gap: 8px; font-size: var(--label); letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+.vt-k > span:first-child { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vt-k i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; }
+.vt-text { display: block; font-family: var(--poster); font-size: 14px; line-height: 1.12; color: var(--ink); }
+.vt-line { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); white-space: pre; }
+.vt-line.vt-rule { border-top: 1px solid var(--ink); }
+.vt-line.none { color: #bdbdbd; }
+.vt-line .vt-l { display: flex; justify-content: flex-end; overflow: hidden; }
+.vt-line .vt-r { overflow: hidden; }
+.vt-l > span > span, .vt-r > span, .vt-kw { display: inline-block; }
+.vt-kw { font-weight: 700; }
+.vt-cell.on .vt-k > span:first-child { text-decoration: underline; }
+.vt.hovering .vt-cell:not(.hot), .vt.pinned:not(.hovering) .vt-cell:not(.on) { opacity: 0.3; }
+@media (max-width: 1100px) { .vt { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .vt { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; } }
+.vhead { display: flex; justify-content: space-between; gap: 24px; font-size: 13px; padding: 6px 0 8px; }
+.vrow { position: relative; height: 48px; }
+.vrow .vbar { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); }
+/* Row rules run the full width over the colour blocks, so the chart reads as a grid */
+.vrow .vline { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--ink); z-index: 1; }
+.vrow:last-child { border-bottom: 1px solid var(--ink); }
+.vrow .vlab { position: absolute; left: calc(var(--w) + 8px); right: 0; top: 4px; display: flex; flex-direction: column; font-size: 10.5px; line-height: 1.25; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vrow .vlab b { font-weight: 400; }
+.vrow .vlab span { color: var(--mute); }
+.cmp-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; }
+/* The columns stay still until the page has brought them right under the tab bar ("live");
+   only then do they scroll on their own. No overscroll containment, so at a column's top or
+   bottom the wheel carries on to the page. */
+.cmp-col { height: var(--cmp-h, 70vh); overflow-y: hidden; scrollbar-gutter: stable; scrollbar-width: thin; }
+.cmp-cols.live .cmp-col { overflow-y: auto; }
+.cmp-col-head { position: sticky; top: 0; z-index: 1; background: var(--bg); display: flex; flex-direction: column; gap: 2px; padding: 8px 0 10px; margin-bottom: 12px; border-bottom: 1px solid var(--hair); }
+.cmp-col-head span:last-child { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 700; }
+.cmp-col .reader p { font-size: 14px; }
+@media (max-width: 900px) {
+  .simcard { grid-template-columns: 44px minmax(0, 1fr); }
+  .simcard a { grid-column: 2; text-align: left; }
+  .cmp-cols { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .cmp-col { height: 70vh; }
+}
+
+/* Workspace */
+.steps { display: flex; justify-content: space-between; flex-wrap: wrap; column-gap: 24px; margin: 0; list-style: none; padding: 0; }
+.steps li { display: flex; }
+.steps button { padding: 0 0 6px; line-height: inherit; color: var(--mute); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.steps button:disabled { color: var(--hair); cursor: default; pointer-events: none; }
+.steps button:not(:disabled):hover { color: var(--ink); }
+.steps button:not(:disabled):hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.steps button[aria-current="page"] { color: var(--ink); font-weight: 700; }
+.steps button[aria-current="page"] span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.steps button[aria-current="page"]:hover span { text-decoration-thickness: 2px; }
+
+.ws-body { display: grid; grid-template-columns: minmax(0, 35%) minmax(0, 65%); border-top: 1px solid var(--rule); }
+.ws-body > * { min-width: 0; }
+/* Same frame as the Browse article view: left column ends 32px before the 35% line, right column starts on it */
+.lib { margin-right: 32px; border-right: 1px solid var(--hair); }
+.stage { padding-left: 0; }
+.lib-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--rule); }
+/* Library header and article header share one height so their text and rules line up */
+.lib-head, .stage > .stage-head { box-sizing: border-box; height: 54px; padding-block: 0; align-items: center; flex-wrap: nowrap; }
+.lib-head .lbl { white-space: nowrap; }
+.lib-head .actions { flex-wrap: nowrap; gap: 8px; margin-right: 16px; }
+.lib-hint { padding-block: 8px; border-bottom: 1px solid var(--hair); }
+
+.add { border-bottom: 1px solid var(--rule); padding-block: 12px 16px; display: flex; flex-direction: column; gap: 14px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.tabs button { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); text-underline-offset: 4px; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"], .tabs button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; }
+.form { display: flex; flex-direction: column; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 3px; }
+.field > span { font-size: var(--label); letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+.field input, .field textarea { border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 5px 0; border-radius: 0; width: 100%; }
+.field textarea { border: 1px solid var(--ink); padding: 8px; min-height: 120px; resize: vertical; line-height: 1.45; }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--ink); box-shadow: inset 0 -1px 0 var(--ink); }
+.drop { border: 1px dashed var(--ink); padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.drop.over { background: #f2f2f2; }
+.drop input { font-size: 12px; max-width: 100%; }
+.note { font-size: 12px; color: var(--mute); max-width: 52ch; }
+
+.lib-list { list-style: none; margin: 0; padding: 0; }
+.lib-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; border-bottom: 1px solid var(--hair); }
+.lib-open { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding-block: 10px; align-items: start; }
+.lib-open:hover .lib-title { text-decoration: underline; text-underline-offset: 3px; }
+.lib-row.active .lib-num { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.lib-row.active .lib-title { font-weight: 700; }
+.lib-num { font-variant-numeric: tabular-nums; }
+.lib-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.lib-meta { margin-top: 4px; }
+.check { display: flex; align-items: center; gap: 6px; padding-top: 12px; font-size: var(--label); letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+.check i { width: 11px; height: 11px; border: 1px solid var(--ink); display: inline-block; }
+.check[aria-pressed="true"] { color: var(--ink); }
+.check[aria-pressed="true"] i { background: var(--neon-blue); }
+/* Compare toggle button: cyan fill when selected, same as the article-number highlight */
+.btn.cmp[aria-pressed="true"], .btn.cmp[aria-pressed="true"]:hover { background: var(--neon-blue); color: var(--ink); }
+.btn.cmp-go { background: var(--neon-blue); color: var(--ink); border-color: var(--ink); }
+.btn.cmp-go:hover:not(:disabled) { background: var(--ink); color: var(--neon-blue); }
+.btn.cmp-go:disabled { background: var(--neon-blue); color: var(--ink); border-color: var(--ink); opacity: 0.4; }
+.check:hover { color: var(--ink); }
+.lib-empty { padding-block: 18px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--hair); }
+.lib-foot { padding-top: 10px; }
+
+.stage-head { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--rule); margin-bottom: 18px; }
+.stage h2 { font-size: clamp(26px, 2.6vw, 38px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; margin-bottom: 16px; }
+.stage h2.pair { font-size: clamp(20px, 2vw, 28px); }
+.summary { margin-bottom: 18px; }
+.efields { display: grid; grid-template-columns: 110px minmax(0, 1fr); margin-bottom: 18px; border-top: 1px solid var(--hair); }
+.efields > * { padding-block: 7px; border-bottom: 1px solid var(--hair); min-width: 0; }
+.efields dt { font-size: var(--label); letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); padding-top: 9px; }
+.efields dd { margin: 0; }
+.stage h2.edit-title { outline: none; cursor: text; }
+.stage h2.edit-title:hover, .stage h2.edit-title:focus { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.stage h2.edit-title:empty::before { content: attr(data-ph); color: var(--hair); }
+.efields dd a.src-link { color: var(--ink); text-underline-offset: 3px; }
+.efields input, .efields textarea { width: 100%; border: 0; background: transparent; padding: 0; resize: vertical; line-height: 1.4; }
+.efields input:focus, .efields textarea:focus { outline: none; box-shadow: inset 0 -1px 0 var(--ink); }
+.excerpt { margin-top: 22px; padding-top: 10px; border-top: 1px solid var(--hair); }
+.excerpt .prose { margin-top: 10px; font-size: 14px; }
+.empty-stage { padding-block: 8px; display: flex; flex-direction: column; gap: 16px; max-width: 56ch; }
+.empty-stage h2 { margin-bottom: 0; }
+.flow { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--hair); }
+.flow li { display: grid; grid-template-columns: 34px minmax(0, 1fr); padding-block: 7px; border-bottom: 1px solid var(--hair); }
+
+/* Analysis rows share the archive's ruled-row structure */
+.arow { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0 24px; padding-block: 14px 18px; border-top: 1px solid var(--rule); }
+.arow:last-of-type { border-bottom: 1px solid var(--rule); }
+.arow-h { display: flex; flex-direction: column; gap: 6px; }
+.arow-h b { font-weight: 400; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.arow-h .note { font-size: 11.5px; }
+.bars { display: flex; flex-direction: column; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 40px; gap: 12px; align-items: center; padding-block: 2px; }
+.bar-row button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-row button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bar { height: 5px; background: var(--ink); }
+.bar-row .tnum { text-align: right; }
+.kw-cloud { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-family: var(--poster); line-height: 1.05; }
+.kw-cloud button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.plist { display: grid; grid-template-columns: minmax(0, 1fr) 40px; }
+.plist > * { padding-block: 4px; border-bottom: 1px solid var(--hair); }
+.plist .tnum { text-align: right; }
+.rel { display: grid; grid-template-columns: minmax(0, 1fr) 54px; gap: 4px 12px; padding-block: 7px; border-bottom: 1px solid var(--hair); }
+.rel button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rel .tnum { text-align: right; }
+.rel .lbl { grid-column: 1 / -1; }
+.stage-actions { margin-top: 22px; }
+
+/* Compare */
+.pair-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-bottom: 18px; }
+.pair-head > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.ab3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.ab > *, .ab3 > * { min-width: 0; }
+.terms { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 6px; }
+.terms.big { font-family: var(--poster); font-size: 18px; font-weight: 600; }
+.metric { display: grid; grid-template-columns: minmax(0, 1fr) 70px 70px; padding-block: 4px; border-bottom: 1px solid var(--hair); gap: 12px; }
+.metric span:not(:first-child) { text-align: right; }
+.diverge { display: flex; flex-direction: column; }
+.dv-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 120px minmax(0, 1fr) 36px; gap: 8px; align-items: center; padding-block: 2px; }
+.dv-row .term { text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-a { display: flex; justify-content: flex-end; }
+.dv-a i, .dv-b i { display: block; height: 5px; background: var(--ink); }
+.dv-b i { background: var(--ph); }
+.dv-row .tnum:first-child { text-align: left; }
+.dv-row .tnum:last-child { text-align: right; }
+.big-stat { font-size: 44px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.missing { padding: 14px 0; border-top: 1px solid var(--hair); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+
+/* Visualization */
+.ws-body.viz { grid-template-columns: minmax(0, 35%) minmax(0, 65%); }
+.ctrl { padding-right: 32px; border-right: 1px solid var(--hair); display: flex; flex-direction: column; }
+.ctrl-sec { padding-block: 12px; border-bottom: 1px solid var(--hair); display: flex; flex-direction: column; gap: 8px; }
+.ctrl-sec:first-child { padding-top: 14px; }
+.ctrl-row { display: grid; grid-template-columns: 108px minmax(0, 1fr) 46px; gap: 12px; align-items: center; }
+.ctrl-row output { text-align: right; font-variant-numeric: tabular-nums; font-size: 11px; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.seg button { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); text-underline-offset: 4px; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; background: transparent; margin: 0; }
+input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--ink); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; background: var(--ink); margin-top: -4.5px; border: 0; border-radius: 0; }
+input[type="range"]::-moz-range-track { height: 1px; background: var(--ink); }
+input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; background: var(--ink); border: 0; border-radius: 0; }
+.sel-word { font-family: var(--poster); font-size: 30px; font-weight: 700; line-height: 1; overflow-wrap: anywhere; }
+.kwic { display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 1.45; }
+.kwic p { border-left: 1px solid var(--hair); padding-left: 8px; }
+.kwic mark { background: none; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.rel-words { display: flex; flex-wrap: wrap; gap: 3px 10px; }
+.rel-words button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.legend { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+.legend span { display: flex; gap: 10px; align-items: baseline; font-family: var(--poster); }
+.legend b { width: 40px; font-weight: 700; }
+.poster-wrap { padding-left: 32px; padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.poster { width: 100%; max-width: 820px; aspect-ratio: 1000 / 1250; border: 1px solid var(--hair); background: #fff; }
+.poster svg { display: block; width: 100%; height: 100%; }
+.poster svg text.t { cursor: pointer; }
+.poster svg text.t:hover { text-decoration: underline; }
+
+.toast {
+  position: fixed; left: max(var(--gutter), env(safe-area-inset-left, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  background: var(--ink); color: var(--bg); padding: 8px 12px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  z-index: 40; max-width: calc(100% - 32px);
+}
+
+[hidden] { display: none !important; }
+
+/* Workspace on desktop: the page stays put; only the library and the article area scroll */
+@media (min-width: 901px) {
+  body.ws-fixed { height: 100dvh; overflow: hidden; }
+  body.ws-fixed .page { height: 100dvh; display: flex; flex-direction: column; padding-bottom: 0; }
+  body.ws-fixed #view-workspace { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  body.ws-fixed .ws-body { flex: 1; min-height: 0; }
+  /* The article header (e.g. "Article 01 — Sample / Remove from library") stays pinned while the article scrolls */
+  body.ws-fixed .stage > .stage-head { position: sticky; top: 0; z-index: 2; background: var(--bg); }
+  body.ws-fixed .lib, body.ws-fixed .stage, body.ws-fixed .ctrl, body.ws-fixed .poster-wrap { min-height: 0; overflow-y: auto; padding-bottom: 40px; overscroll-behavior: contain; scrollbar-width: none; }
+  body.ws-fixed .lib::-webkit-scrollbar, body.ws-fixed .stage::-webkit-scrollbar, body.ws-fixed .ctrl::-webkit-scrollbar, body.ws-fixed .poster-wrap::-webkit-scrollbar { display: none; }
+}
+
+@media (max-width: 900px) {
+  :root { --thumb-size: 96px; --slot: 150px; }
+  .mast { grid-template-columns: minmax(0, 1fr); }
+  .mast-meta .dot { display: none; }
+  .table-row { grid-template-columns: 40px minmax(0, 1fr); }
+  .thead span:last-child { display: none; }
+  .articles { grid-column: 1 / -1; margin-top: 14px; }
+  .cat-info { padding-right: 0; }
+  .ws-body, .ws-body.viz, .detail { grid-template-columns: minmax(0, 1fr); }
+  .lib, .ctrl { padding-right: 0; margin-right: 0; border-right: 0; }
+  .stage, .poster-wrap { padding-left: 0; padding-top: 24px; }
+  .detail-left { padding-right: 0; }
+  .arow { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ab3 { grid-template-columns: minmax(0, 1fr); }
+  .dv-row { grid-template-columns: 30px minmax(0, 1fr) 90px minmax(0, 1fr) 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel, .sq { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <nav class="nav" aria-label="Mode">
+      <button type="button" data-action="nav" data-mode="browse" id="nav-browse">Browse</button>
+      <span class="mute" aria-hidden="true">/</span>
+      <button type="button" data-action="nav" data-mode="workspace" id="nav-workspace">Workspace<sup id="ws-count" class="tnum"></sup></button>
+    </nav>
+    <nav class="nav nav-about" aria-label="About">
+      <button type="button" data-action="nav" data-mode="about" id="nav-about">About</button>
+    </nav>
+  </header>
+
+  <!-- BROWSE -->
+  <section id="view-browse">
+    <div id="browse-archive">
+      <header class="mast">
+        <h1><span>Research Archive</span></h1>
+      </header>
+      <div class="table-row thead"><span aria-hidden="true">No.</span><span aria-hidden="true">Category</span><span class="thead-art"><span aria-hidden="true">Articles</span><span class="cover-key" aria-label="Cover key: bigger words are used more; an uppercase highlighted word starts with a letter of the section’s word; a highlighted letter is one of its letters"><span><b class="ck-size"><small>a</small>A</b> more used</span><span><b class="gw">A</b> word match</span><span><b class="gl">a</b> letter match</span></span></span></div>
+      <div id="rows"></div>
+      <footer class="foot">
+        <span>Select an article to read and collect</span>
+        <span class="legend-key"><i class="k-ws"></i>In workspace</span>
+      </footer>
+    </div>
+    <div id="browse-detail" hidden></div>
+  </section>
+
+  <!-- WORKSPACE -->
+  <section id="view-workspace" hidden>
+    <header class="mast">
+      <h1><span>Build, analyze, compare.</span></h1>
+    </header>
+    <div class="ws-body" id="ws-body"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="view-about" hidden>
+    <header class="mast">
+      <h1><span>About this archive</span></h1>
+    </header>
+    <div class="about">
+      <div class="about-text">
+        <p>This project brings together the research behind <a href="https://jeanieyu.com/" target="_blank" rel="noopener">Jeanie Yu</a>’s graduate thesis, <em>The Grid? The Grid!</em>, which explores how structures organize space and information, why we seek order, how we recognize patterns, and what happens when these systems bend, evolve, or break.</p>
+        <p>The archive features open-access research articles organized into seven categories. Each article is presented as full text, with figures, citations, and reference lists removed for a more focused reading experience, while maintaining a link to its original source.</p>
+        <p>Designed as an open research platform, the archive invites anyone to explore, discover, and collect articles of interest. In the Workspace, users can also add their own texts through PDF uploads, pasted content, or URLs. Through generative typography and text analysis, users can explore word frequency, keywords, recurring phrases, related articles, and side-by-side comparisons, revealing patterns and connections beyond traditional linear reading.</p>
+      </div>
+      <ol class="about-list" id="about-list"></ol>
+    </div>
+  </section>
+</div>
+
+<aside class="panel" id="panel" aria-label="Article" aria-hidden="true"></aside>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<!-- Curated article texts, one file per article -->
+<script src="articles/c-1-01.js"></script>
+<script src="articles/c-1-02.js"></script>
+<script src="articles/c-1-03.js"></script>
+<script src="articles/c-1-04.js"></script>
+<script src="articles/c-1-05.js"></script>
+<script src="articles/c-1-06.js"></script>
+<script src="articles/c-1-07.js"></script>
+<script src="articles/c-1-08.js"></script>
+<script src="articles/c-2-01.js"></script>
+<script src="articles/c-2-02.js"></script>
+<script src="articles/c-2-03.js"></script>
+<script src="articles/c-2-04.js"></script>
+<script src="articles/c-2-05.js"></script>
+<script src="articles/c-2-06.js"></script>
+<script src="articles/c-3-01.js"></script>
+<script src="articles/c-3-02.js"></script>
+<script src="articles/c-3-03.js"></script>
+<script src="articles/c-3-04.js"></script>
+<script src="articles/c-3-05.js"></script>
+<script src="articles/c-3-06.js"></script>
+<script src="articles/c-4-01.js"></script>
+<script src="articles/c-4-02.js"></script>
+<script src="articles/c-4-03.js"></script>
+<script src="articles/c-4-04.js"></script>
+<script src="articles/c-4-05.js"></script>
+<script src="articles/c-4-06.js"></script>
+<script src="articles/c-4-07.js"></script>
+<script src="articles/c-4-08.js"></script>
+<script src="articles/c-4-09.js"></script>
+<script src="articles/c-4-10.js"></script>
+<script src="articles/c-5-01.js"></script>
+<script src="articles/c-5-02.js"></script>
+<script src="articles/c-5-03.js"></script>
+<script src="articles/c-5-04.js"></script>
+<script src="articles/c-5-05.js"></script>
+<script src="articles/c-6-01.js"></script>
+<script src="articles/c-6-02.js"></script>
+<script src="articles/c-6-03.js"></script>
+<script src="articles/c-6-04.js"></script>
+<script src="articles/c-6-05.js"></script>
+<script src="articles/c-6-06.js"></script>
+<script src="articles/c-6-07.js"></script>
+<script src="articles/c-7-01.js"></script>
+<script src="articles/c-7-02.js"></script>
+<script src="articles/c-7-03.js"></script>
+<script src="articles/c-7-04.js"></script>
+<script src="articles/c-7-05.js"></script>
+<script>
+/* ---------- Data ---------- */
+// Article counts per category match the files in articles/; numbering follows the count automatically.
+const CATEGORIES = [
+  { title: "Grid & Structure", count: 8,
+    desc: "How grids organize information, space, architecture, cities, and everyday life.",
+    kw: ["Systems", "Organization", "Geometry", "Urban Planning"] },
+  { title: "Psychology of Order", count: 6,
+    desc: "Why people seek organization, predictability, completeness, and consistency.",
+    kw: ["Knolling", "OCD", "Not Just Right Experiences", "Control"] },
+  { title: "Visual Perception & Attention", count: 6,
+    desc: "How we recognize patterns, develop expectations, and notice differences.",
+    kw: ["Gestalt Principles", "Pattern Recognition", "Visual Salience", "Expectation"] },
+  { title: "Asymmetry & Disorder", count: 10,
+    desc: "Why irregularity, unpredictability, and mystery can generate curiosity and aesthetic interest.",
+    kw: ["Asymmetry", "Mystery", "Curiosity", "Aesthetic Preference"] },
+  { title: "Natural & Organic Systems", count: 5,
+    desc: "How underlying structures emerge in nature without necessarily following rigid geometric grids.",
+    kw: ["Fractals", "Growth Patterns", "Branching", "Self-Organization"] },
+  { title: "History of the Grid", count: 7,
+    desc: "How the grid became a foundation of graphic design, from medieval page canons to the Bauhaus and Swiss typography.",
+    kw: ["Design History", "Page Canons", "Modernism", "Swiss Typography"] },
+  { title: "Breaking the Grid", count: 5,
+    desc: "How designers challenged and redefined the grid's rules in practice, from Weingart to deconstruction and Carson.",
+    kw: ["New Wave", "Deconstruction", "Experimentation", "Postmodernism"] },
+];
+
+// Curated article details, keyed "c-<category>-<number>", e.g. "c-1-03": { title, author, desc, url, body }.
+// Each lives in articles/<id>.js; the plain text is built from its body blocks.
+const CURATED_DETAILS = Object.fromEntries(Object.entries(window.ARCHIVE_ARTICLES || {}).map(([id, d]) =>
+  [id, { ...d, text: d.text || (d.body || []).map(b => b[1]).join("\n\n") }]));
+
+const TEXT_LIMIT = 120000;
+const LS_KEY = "research-archive-workspace";
+const PDF_BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const OCR_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
+
+/* ---------- Helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const pad = n => String(n).padStart(2, "0");
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => "w-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const plural = (n, w) => `${fmt(n)} ${w}${n === 1 ? "" : "s"}`;
+
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+}
+
+/* ---------- State ---------- */
+const state = {
+  mode: "browse",
+  detailId: null,
+  panelId: null,
+  ws: [],
+  activeId: null,
+  stage: "empty",        // opens on the first library article (Collect when empty); collect | pick | pick-compare | empty | article | analysis | compare | attach | viz
+  pair: null,            // [idA, idB] for compare
+  returnTo: null,        // stage to resume after attaching text
+  compareSel: [],
+  addOpen: false,
+  addTab: "pdf",
+  exported: false,
+  viz: { source: null, mode: "frequency", layout: "grid", terms: 36, contrast: 5, weight: 60, width: 3, tracking: 0, spacing: 1.1, upper: true, guides: true, selected: null },
+};
+
+/* ---------- Articles ---------- */
+const curatedId = (ci, n) => `c-${ci + 1}-${pad(n)}`;
+function getCurated(id) {
+  const m = /^c-(\d+)-(\d+)$/.exec(id);
+  if (!m) return null;
+  const ci = +m[1] - 1, n = +m[2];
+  const d = CURATED_DETAILS[id] || {};
+  return { id, curated: true, ci, n, title: d.title || "", author: d.author || "", desc: d.desc || "", text: d.text || "", url: d.url || "", info: d, source: "archive" };
+}
+const getArticle = id => (id && id.startsWith("c-")) ? getCurated(id) : state.ws.find(a => a.id === id) || null;
+const wsCopyOf = cid => state.ws.find(a => a.origin === cid);
+function title(a) {
+  if (a.title) return a.title;
+  const c = a.curated ? a : a.origin ? getCurated(a.origin) : null;
+  return c ? `Untitled article ${pad(c.n)}` : "Untitled article";
+}
+function archiveRef(a) {
+  const c = a.curated ? a : a.origin ? getCurated(a.origin) : null;
+  return c ? `${pad(c.ci + 1)}·${pad(c.n)} ${CATEGORIES[c.ci].title}` : "";
+}
+function shortLabel(a) {
+  const c = a.curated ? a : null;
+  if (c) return `${pad(c.ci + 1)}·${pad(c.n)}`;
+  return title(a);
+}
+const SOURCE_LABEL = { pdf: "PDF", url: "URL", text: "Text", archive: "Archive", sample: "Sample" };
+const hasText = a => !!(a && a.text && a.text.trim().length > 40);
+const wsIndex = id => state.ws.findIndex(a => a.id === id) + 1;
+
+/* ---------- Storage: private per-person rows in the artifact database, else this browser ---------- */
+const store = {
+  kind: "loading", col: null, chains: new Map(),
+  async init() {
+    try {
+      if (window.claude && claude.use) {
+        const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+        const id = user ? await user.id() : null;
+        if (db && id) {
+          this.col = db.collection(`data/users/${id}`);
+          const snap = await Promise.race([this.col.get(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 10000))]);
+          this.kind = "account";
+          return snap.docs.map(d => d.data()).filter(Boolean);
+        }
+      }
+    } catch (e) { console.warn("Database unavailable", e); }
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      this.kind = "browser";
+      return raw ? JSON.parse(raw) : [];
+    } catch { this.kind = "memory"; return []; }
+  },
+  put(a) {
+    if (this.kind !== "account") return this.saveLocal();
+    const prev = this.chains.get(a.id) || Promise.resolve();
+    const next = prev.then(() => this.col.doc(a.id).set(JSON.parse(JSON.stringify(a)))).catch(e => toast(storeMsg(e)));
+    this.chains.set(a.id, next);
+  },
+  remove(id) {
+    if (this.kind !== "account") return this.saveLocal();
+    const prev = this.chains.get(id) || Promise.resolve();
+    this.chains.set(id, prev.then(() => this.col.doc(id).delete()).catch(e => toast(storeMsg(e))));
+  },
+  saveLocal() {
+    if (this.kind !== "browser") return;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state.ws)); }
+    catch { toast("This browser could not save the library"); }
+  },
+};
+function storeMsg(e) {
+  if (e && e.code === "quota_exceeded") return "Library storage is full. Remove an article and try again";
+  if (e && e.code === "invalid_argument") return "That article is too large to save";
+  return "Could not save the change. Check your connection";
+}
+
+function addToWorkspace(fields) {
+  let text = fields.text || "";
+  let truncated = false;
+  if (text.length > TEXT_LIMIT) { text = text.slice(0, TEXT_LIMIT); truncated = true; }
+  const a = { id: uid(), title: fields.title || "", author: fields.author || "", desc: fields.desc || "", source: fields.source, url: fields.url || "", origin: fields.origin || "", text, truncated, pages: fields.pages || 0, added: new Date().toISOString() };
+  state.ws.push(a);
+  store.put(a);
+  return a;
+}
+function updateArticle(a, patch) {
+  Object.assign(a, patch);
+  if (a.text && a.text.length > TEXT_LIMIT) { a.text = a.text.slice(0, TEXT_LIMIT); a.truncated = true; }
+  store.put(a);
+}
+function removeArticle(id) {
+  state.ws = state.ws.filter(a => a.id !== id);
+  state.compareSel = state.compareSel.filter(x => x !== id);
+  if (state.activeId === id) { state.activeId = null; state.stage = "empty"; }
+  if (state.pair && state.pair.includes(id)) { state.pair = null; if (state.stage === "compare") state.stage = "empty"; }
+  if (state.viz.source && JSON.stringify(state.viz.source).includes(id)) { state.viz.source = null; if (state.stage === "viz") state.stage = "empty"; }
+  store.remove(id);
+}
+
+function collectCurated(cid) {
+  const existing = wsCopyOf(cid);
+  if (existing) { toast("Already in your workspace"); return existing; }
+  const c = getCurated(cid);
+  const a = addToWorkspace({ title: c.title, author: c.author, desc: c.desc, text: c.text, url: c.url, source: "archive", origin: cid });
+  toast(`Added ${shortLabel(c)} to workspace`);
+  return a;
+}
+
+/* ---------- Compare selection ---------- */
+function toggleCompare(id) {
+  const i = state.compareSel.indexOf(id);
+  if (i >= 0) state.compareSel.splice(i, 1);
+  else if (state.compareSel.length >= 2) { toast("Two articles are selected. Remove one first"); return; }
+  else state.compareSel.push(id);
+  renderAll();
+}
+function resolveForCompare(id) {
+  if (id.startsWith("c-")) { const copy = wsCopyOf(id); return copy ? copy.id : id; }
+  return id;
+}
+
+/* ---------- PDF ---------- */
+let pdfReady = null, ocrReady = null;
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Could not load " + src)); document.head.appendChild(s); });
+}
+function getPdfjs() {
+  if (!pdfReady) pdfReady = (async () => {
+    await loadScript(PDF_BASE + "pdf.min.js");
+    await loadScript(PDF_BASE + "pdf.worker.min.js");
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_BASE + "pdf.worker.min.js";
+    return window.pdfjsLib;
+  })().catch(e => { pdfReady = null; throw e; });
+  return pdfReady;
+}
+async function pdfToText(file) {
+  const lib = await getPdfjs();
+  const doc = await lib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+  let info = {};
+  try { info = (await doc.getMetadata()).info || {}; } catch {}
+  const parts = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const tc = await (await doc.getPage(p)).getTextContent();
+    parts.push(tc.items.map(it => it.str + (it.hasEOL ? "\n" : " ")).join(""));
+  }
+  const text = parts.join("\n\n").replace(/[ \t]+/g, " ").replace(/(\p{L})-\n(\p{Ll})/gu, "$1$2");
+  return { text, title: (info.Title || "").trim(), author: (info.Author || "").trim(), pages: doc.numPages };
+}
+
+// Bring uploaded PDF text closer to the archive's: drop running headers and page numbers, figure and table
+// captions, figure mentions, bracketed citation numbers and everything from the reference list on.
+// Pages arrive separated by blank lines. If the result would lose most of the text, the original is kept.
+function cleanPdfText(raw) {
+  const pages = raw.split(/\n{2,}/).map(p => p.split("\n"));
+  const key = l => l.trim().toLowerCase().replace(/\d+/g, "#");
+  const seen = new Map();
+  pages.forEach(p => new Set(p.map(key).filter(k => k && k.length < 100)).forEach(k => seen.set(k, (seen.get(k) || 0) + 1)));
+  const repeated = k => pages.length >= 3 && (seen.get(k) || 0) >= Math.max(3, pages.length * 0.3);
+  const CAPTION = /^\s*(?:supplementary\s+)?(?:fig(?:ure)?s?\.?|table|plate|chart)\s*[a-z]?\d+[a-z]?\s*[.:|–-]/i;
+  let lines = pages.flatMap((p, i) => (i ? [""] : []).concat(p)).filter(l => !/^\s*(?:page\s*)?\d{1,4}(?:\s*(?:of|\/)\s*\d{1,4})?\s*$/i.test(l) && !repeated(key(l)));
+  // A caption runs from its "Figure 2." line to the first line that ends a sentence, at most six lines.
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (CAPTION.test(lines[i])) {
+      let j = i;
+      while (j < lines.length - 1 && j - i < 5 && lines[j].trim() && !/[.:]\s*$/.test(lines[j])) j++;
+      i = j;
+      continue;
+    }
+    out.push(lines[i]);
+  }
+  let text = out.join("\n");
+  // Cut at the last reference-list heading in the second half of the text.
+  const heads = [...text.matchAll(/^\s*(?:\d+\.?\s*)?(?:references|bibliography|works cited|literature cited|reference list|notes and references)\s*:?\s*$/gim)];
+  const cut = heads.filter(m => m.index > text.length * 0.5).pop();
+  if (cut) text = text.slice(0, cut.index);
+  const F = "(?:see\\s+)?(?:Figs?\\.?|Figures?|Tables?|Plates?)\\s*[A-Z]?\\d+[A-Za-z]?(?:\\s*(?:[,–-]|and|&)\\s*[A-Z]?\\d*[A-Za-z]?)*";
+  text = text
+    .replace(new RegExp("\\s*\\(" + F + "\\)", "g"), "")
+    .replace(new RegExp("[;,]\\s*" + F + "(?=\\))", "g"), "")
+    .replace(new RegExp("\\(" + F + "[;,]\\s*", "g"), "(")
+    .replace(/\s*\[\d+(?:\s*[,–-]\s*\d+)*\]/g, "")
+    .replace(/[ \t]+([,.;:])/g, "$1")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return text.replace(/\s/g, "").length >= raw.replace(/\s/g, "").length * 0.3 ? text : raw.trim();
+}
+
+// Scanned PDFs have no text layer: draw each page and read it with Tesseract.js (English), all in the browser.
+function getOcr() {
+  if (!ocrReady) ocrReady = loadScript(OCR_SRC).then(() => window.Tesseract).catch(e => { ocrReady = null; throw e; });
+  return ocrReady;
+}
+async function pdfOcr(file, onProgress) {
+  const [lib, Tesseract] = await Promise.all([getPdfjs(), getOcr()]);
+  const doc = await lib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+  let page = 0;
+  const worker = await Tesseract.createWorker("eng", 1, {
+    logger: m => { if (m.status === "recognizing text") onProgress(page, doc.numPages, m.progress); },
+  });
+  try {
+    const parts = [];
+    for (page = 1; page <= doc.numPages; page++) {
+      onProgress(page, doc.numPages, 0);
+      const pg = await doc.getPage(page), vp = pg.getViewport({ scale: 2 });
+      const canvas = document.createElement("canvas");
+      canvas.width = vp.width; canvas.height = vp.height;
+      await pg.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+      parts.push((await worker.recognize(canvas)).data.text);
+      canvas.width = canvas.height = 0;
+    }
+    const text = parts.join("\n\n").replace(/[ \t]+/g, " ").replace(/(\p{L})-\n(\p{Ll})/gu, "$1$2");
+    return { text, pages: doc.numPages };
+  } finally {
+    await worker.terminate();
+  }
+}
+
+/* ---------- Text analysis ---------- */
+const STOP = new Set(("a about above after again against all also am an and any are as at be because been before being below between both but by can could did do does doing down during each few for from further had has have having he her here hers herself him himself his how i if in into is it its itself just more most my myself no nor not now of off on once only or other our ours ourselves out over own same she should so some such than that the their theirs them themselves then there these they this those through to too under until up very was we were what when where which while who whom why will with would you your yours yourself yourselves one two may might must shall upon often usually therefore however yet rather less within without every many much even still like via per et al etc us its it's i'm also thus whose whether among across around another either neither each since though although onto toward towards new use used using make makes made can't don't doesn't isn't").split(/\s+/));
+function tokenize(s) {
+  return (s.toLowerCase().match(/\p{L}[\p{L}\p{M}'’-]*/gu) || [])
+    .map(w => w.replace(/['’]s$/, "").replace(/['’-]+$/, ""))
+    .filter(Boolean);
+}
+const isContent = w => w.length > 2 && !STOP.has(w);
+function sentencesOf(text) {
+  return text.split(/(?<=[.!?])\s+|\n{2,}/).map(s => s.trim()).filter(s => s.length > 1);
+}
+
+let corpusCache = { key: "", df: new Map(), n: 0 };
+function corpus() {
+  // Archive articles count once whether or not they are in the workspace, so adding one never reorders keywords.
+  const docs = Object.keys(CURATED_DETAILS).map(getCurated).concat(state.ws.filter(o => !o.origin)).filter(hasText);
+  const key = docs.map(d => d.id + d.text.length).join("|");
+  if (corpusCache.key !== key) {
+    const df = new Map();
+    docs.forEach(d => new Set(tokenize(d.text).filter(isContent)).forEach(w => df.set(w, (df.get(w) || 0) + 1)));
+    corpusCache = { key, df, n: docs.length };
+  }
+  return corpusCache;
+}
+
+const analysisCache = new Map();
+function analyze(a) {
+  const cp = corpus();
+  const key = a.id + ":" + a.text.length + ":" + cp.key;
+  if (analysisCache.has(a.id) && analysisCache.get(a.id).key === key) return analysisCache.get(a.id).r;
+
+  const sentences = sentencesOf(a.text);
+  const sentToks = sentences.map(tokenize);
+  const toks = sentToks.flat();
+  const freq = new Map();
+  const spread = new Map();
+  const contentSents = sentToks.map(st => {
+    const c = st.filter(isContent);
+    c.forEach(w => freq.set(w, (freq.get(w) || 0) + 1));
+    new Set(c).forEach(w => spread.set(w, (spread.get(w) || 0) + 1));
+    return c;
+  });
+  const contentCount = contentSents.reduce((s, c) => s + c.length, 0);
+  const top = [...freq].map(([term, count]) => ({ term, count })).sort((x, y) => y.count - x.count || x.term.localeCompare(y.term));
+
+  const N = Math.max(cp.n, 1);
+  const minCount = freq.size > 60 ? 2 : 1;
+  const keywords = [...freq].filter(([, c]) => c >= minCount).map(([term, count]) => {
+    const idf = Math.log((N + 1) / (cp.df.get(term) || 1)) + 1;
+    const sp = (spread.get(term) || 0) / Math.max(1, sentences.length);
+    return { term, count, score: count * idf * (0.5 + sp) * (1 + Math.min(term.length - 3, 6) * 0.08) };
+  }).sort((x, y) => y.score - x.score);
+
+  const grams = new Map();
+  sentToks.forEach(st => {
+    for (let i = 0; i < st.length; i++) {
+      for (const n of [2, 3]) {
+        if (i + n > st.length) break;
+        const g = st.slice(i, i + n);
+        if (!isContent(g[0]) || !isContent(g[n - 1])) continue;
+        if (n === 3 && g[1].length < 2) continue;
+        const k = g.join(" ");
+        grams.set(k, (grams.get(k) || 0) + 1);
+      }
+    }
+  });
+  let phrases = [...grams].filter(([, c]) => c >= 2).map(([term, count]) => ({ term, count }));
+  const tri = phrases.filter(p => p.term.split(" ").length === 3);
+  phrases = phrases.filter(p => p.term.split(" ").length === 3 || !tri.some(t => t.count === p.count && t.term.includes(p.term)));
+  phrases.sort((x, y) => y.count - x.count || y.term.split(" ").length - x.term.split(" ").length);
+
+  const r = { words: toks.length, contentCount, unique: freq.size, freq, top, keywords, phrases, sentences: sentences.length,
+    avgSentence: toks.length / Math.max(1, sentences.length), diversity: freq.size / Math.max(1, contentCount), contentSents };
+  analysisCache.set(a.id, { key, r });
+  return r;
+}
+
+function cosine(fa, fb) {
+  let dot = 0, na = 0, nb = 0;
+  for (const [w, c] of fa) { na += c * c; const d = fb.get(w); if (d) dot += c * d; }
+  for (const c of fb.values()) nb += c * c;
+  return na && nb ? dot / Math.sqrt(na * nb) : 0;
+}
+function related(a) {
+  const an = analyze(a);
+  return state.ws.filter(o => o.id !== a.id && hasText(o)).map(o => {
+    const bn = analyze(o);
+    const shared = [...an.freq.keys()].filter(w => bn.freq.has(w))
+      .sort((x, y) => Math.min(bn.freq.get(y), an.freq.get(y)) - Math.min(bn.freq.get(x), an.freq.get(x))).slice(0, 5);
+    return { a: o, sim: cosine(an.freq, bn.freq), shared };
+  }).filter(r => r.sim > 0).sort((x, y) => y.sim - x.sim).slice(0, 4);
+}
+function cooccur(anList, term) {
+  const parts = term.split(" ");
+  const counts = new Map();
+  anList.forEach(an => an.contentSents.forEach(s => {
+    s.forEach((w, i) => {
+      if (!parts.includes(w)) return;
+      for (let j = Math.max(0, i - 4); j <= Math.min(s.length - 1, i + 4); j++) {
+        if (j === i || parts.includes(s[j])) continue;
+        counts.set(s[j], (counts.get(s[j]) || 0) + 1);
+      }
+    });
+  }));
+  return [...counts].sort((x, y) => y[1] - x[1]).slice(0, 8).map(([w]) => w);
+}
+function countIn(a, term) {
+  const re = new RegExp("(?<![\\p{L}])" + term.split(" ").map(p => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+") + "(?:['’]s)?(?![\\p{L}])", "giu");
+  return (a.text.match(re) || []).length;
+}
+function kwic(a, term, max = 4) {
+  const re = new RegExp("(?<![\\p{L}])" + term.split(" ").map(p => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+") + "(?![\\p{L}])", "giu");
+  const out = [];
+  let m;
+  while ((m = re.exec(a.text)) && out.length < max) {
+    const s = Math.max(0, m.index - 60), e = Math.min(a.text.length, m.index + m[0].length + 60);
+    out.push((s > 0 ? "…" : "") + esc(a.text.slice(s, m.index)) + "<mark>" + esc(m[0]) + "</mark>" + esc(a.text.slice(m.index + m[0].length, e)) + (e < a.text.length ? "…" : ""));
+  }
+  return out;
+}
+
+function compareData(A, B) {
+  const a = analyze(A), b = analyze(B);
+  const rate = (an, w) => (an.freq.get(w) || 0) / Math.max(1, an.words) * 1000;
+  const kwA = a.keywords.slice(0, 30).map(k => k.term), kwB = b.keywords.slice(0, 30).map(k => k.term);
+  const shared = [...new Set([...kwA, ...kwB])].filter(w => a.freq.has(w) && b.freq.has(w))
+    .sort((x, y) => (rate(a, y) + rate(b, y)) - (rate(a, x) + rate(b, x))).slice(0, 16);
+  const onlyA = kwA.filter(w => !b.freq.has(w)).slice(0, 12);
+  const onlyB = kwB.filter(w => !a.freq.has(w)).slice(0, 12);
+  const unionTop = [...new Set([...a.top.slice(0, 14).map(t => t.term), ...b.top.slice(0, 14).map(t => t.term)])]
+    .map(w => ({ term: w, ra: rate(a, w), rb: rate(b, w), ca: a.freq.get(w) || 0, cb: b.freq.get(w) || 0 }))
+    .sort((x, y) => Math.max(y.ra, y.rb) - Math.max(x.ra, x.rb)).slice(0, 14);
+  const lowA = A.text.toLowerCase().replace(/\s+/g, " "), lowB = B.text.toLowerCase().replace(/\s+/g, " ");
+  const sharedPh = [...new Set([...a.phrases.map(p => p.term), ...b.phrases.map(p => p.term)])].filter(p => lowA.includes(p) && lowB.includes(p)).slice(0, 10);
+  const phA = a.phrases.filter(p => !lowB.includes(p.term)).slice(0, 8);
+  const phB = b.phrases.filter(p => !lowA.includes(p.term)).slice(0, 8);
+  const cands = new Set([...a.top.filter(t => t.count >= 2).map(t => t.term), ...b.top.filter(t => t.count >= 2).map(t => t.term)]);
+  const lean = [...cands].map(w => ({ w, r: Math.log((rate(a, w) + 0.4) / (rate(b, w) + 0.4)) }));
+  const leanA = lean.filter(x => x.r > 0.4).sort((x, y) => y.r - x.r).slice(0, 6).map(x => x.w);
+  const leanB = lean.filter(x => x.r < -0.4).sort((x, y) => x.r - y.r).slice(0, 6).map(x => x.w);
+  const vocabA = new Set(a.freq.keys()), vocabB = new Set(b.freq.keys());
+  const inter = [...vocabA].filter(w => vocabB.has(w));
+  const jacc = inter.length / Math.max(1, new Set([...vocabA, ...vocabB]).size);
+  const bridges = inter.sort((x, y) => Math.min(rate(a, y), rate(b, y)) - Math.min(rate(a, x), rate(b, x))).slice(0, 8);
+  return { a, b, shared, onlyA, onlyB, unionTop, sharedPh, phA, phB, leanA, leanB, sim: cosine(a.freq, b.freq), jacc, bridges, interCount: inter.length };
+}
+
+/* ---------- Mode + render ---------- */
+function setMode(mode) {
+  state.mode = mode;
+  try { history.replaceState(null, "", "#" + mode); } catch {}
+  closePanel(false);
+  renderAll();
+  window.scrollTo({ top: 0 });
+}
+
+function renderAll() {
+  $("#nav-browse").setAttribute("aria-current", state.mode === "browse" ? "page" : "false");
+  $("#nav-workspace").setAttribute("aria-current", state.mode === "workspace" ? "page" : "false");
+  $("#nav-about").setAttribute("aria-current", state.mode === "about" ? "page" : "false");
+  $("#ws-count").textContent = state.ws.length ? pad(state.ws.length) : "";
+  $("#view-browse").hidden = state.mode !== "browse";
+  $("#view-workspace").hidden = state.mode !== "workspace";
+  $("#view-about").hidden = state.mode !== "about";
+  document.body.classList.toggle("ws-fixed", state.mode === "workspace");
+  document.body.classList.toggle("detail-open", state.mode === "browse" && !!state.detailId);
+  renderTray();
+  if (state.mode === "browse") renderBrowse();
+  else if (state.mode === "about") renderAbout();
+  else renderWorkspace();
+}
+
+// The seven categories with their descriptions.
+function renderAbout() {
+  $("#about-list").innerHTML = CATEGORIES.map((c, ci) => `<li>
+      <span class="tnum">${pad(ci + 1)}</span><span>${esc(c.title)}</span>
+      <span class="desc">${esc(c.desc)}</span>
+    </li>`).join("");
+}
+
+function renderTray() {
+  if (!$("#tray")) return;
+  const sel = state.compareSel.map(getArticle).filter(Boolean);
+  const slots = [0, 1].map(i => sel[i]
+    ? `<span class="tray-slot"><span>${esc(sel[i].curated ? shortLabel(sel[i]) : title(sel[i]))}</span><button type="button" data-action="toggle-compare" data-id="${sel[i].id}" aria-label="Remove ${esc(title(sel[i]))} from comparison">×</button></span>`
+    : `<span class="tray-slot tray-empty">— —</span>`).join("");
+  $("#tray").innerHTML = `<span class="mute">Compare</span>${slots}<button type="button" class="btn${sel.length === 2 ? " primary" : ""}" data-action="compare-go" ${sel.length === 2 ? "" : "disabled"}>Compare (${sel.length})</button>`;
+}
+
+/* ---------- Browse ---------- */
+const rowsEl = $("#rows");
+function buildRows() {
+  let total = 0;
+  CATEGORIES.forEach((c, ci) => {
+    total += c.count;
+    const row = document.createElement("section");
+    row.className = "table-row cat";
+    row.dataset.cat = ci;
+    row.setAttribute("aria-labelledby", `cat-${ci}`);
+    let items = "";
+    for (let n = 1; n <= c.count; n++) {
+      items += `<button type="button" class="art" data-action="open-panel" data-id="${curatedId(ci, n)}" aria-label="${esc(c.title)}, article ${pad(n)}">${coverHTML(curatedId(ci, n))}</button>`;
+    }
+    row.innerHTML = `
+      <div class="cat-no">${pad(ci + 1)}</div>
+      <div class="cat-info">
+        <h2 class="cat-title" id="cat-${ci}">${esc(c.title)}</h2>
+        <p class="cat-desc">${esc(c.desc)}</p>
+        <p class="cat-kw"></p>
+      </div>
+      <div class="articles">
+        <div class="strip-wrap"><div class="strip">${items}</div></div>
+        <div class="pos">
+          <span class="track"><i></i></span>
+          <span class="snav">
+            <button type="button" class="prev" aria-label="Previous articles in ${esc(c.title)}">←</button>
+            <button type="button" class="next" aria-label="More articles in ${esc(c.title)}">→</button>
+          </span>
+        </div>
+      </div>`;
+    rowsEl.appendChild(row);
+    setupStrip(row, c.count);
+    fitKeywords($(".cat-kw", row), c.kw);
+  });
+}
+
+// Cover square for an article with text: a small word-frequency poster of its top terms, few and large enough to read.
+function coverHTML(id) {
+  const a = CURATED_DETAILS[id] && getCurated(id);
+  if (!a || !hasText(a)) return `<span class="sq"></span>`;
+  const top = analyze(a).top.slice(0, 8);
+  const max = Math.log(top[0].count), min = Math.log(top[top.length - 1].count);
+  const words = [...top].sort((x, y) => x.term.localeCompare(y.term)).map(t => {
+    const v = max > min ? (Math.log(t.count) - min) / (max - min) : 1;
+    const hw = hlWord(a), grid = isGridLetter(t.term[0], hw);
+    // A long word is capped to the square's width, so it can't force every other word smaller.
+    const word = [...(grid ? t.term.toUpperCase() : t.term)].map(c => isGridLetter(c, hw) ? `<i class="gl">${esc(c)}</i>` : esc(c)).join("");
+    return `<span style="font-size:calc(var(--k, 1) * ${Math.min(18 + v * 10, 150 / ((t.term.length + 1) * (grid ? 0.72 : 0.6))).toFixed(1)}cqw);font-weight:${Math.round(500 + v * 300)}"><b class="${grid ? "gw" : ""}">${word}</b>, </span>`;
+  }).join("");
+  return `<span class="sq cover" aria-hidden="true">${words}</span>`;
+}
+// Shrink each cover's words until all of them fit the square. Sizes are in cqw, so the factor holds at any thumb size.
+function fitCovers() {
+  $$(".sq.cover").forEach(c => {
+    if (!c.clientHeight) return;
+    let lo = 0.2, hi = 1.6;
+    for (let i = 0; i < 12; i++) {
+      const k = (lo + hi) / 2;
+      c.style.setProperty("--k", k);
+      if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1) hi = k; else lo = k;
+    }
+    c.style.setProperty("--k", lo * 0.96); // a little slack for rounding at other thumb sizes
+  });
+}
+
+// Hover: the square opens at three times its size on top of the page, with the title in a label at the pointer.
+const artZoom = document.createElement("div");
+artZoom.className = "art-zoom";
+artZoom.hidden = true;
+const artTip = document.createElement("div");
+artTip.className = "art-tip";
+artTip.hidden = true;
+document.body.append(artZoom, artTip);
+let artZoomTimer;
+function hideArtHover() {
+  if (!artTip.dataset.id) return;
+  artTip.hidden = true;
+  artTip.dataset.id = "";
+  artZoom.classList.remove("open");
+  artZoomTimer = setTimeout(() => { artZoom.hidden = true; }, 320);
+}
+rowsEl.addEventListener("pointermove", e => {
+  const el = e.target.closest(".art .sq")?.closest(".art");
+  if (!el || e.pointerType === "touch" || el.closest(".strip.dragging")) { hideArtHover(); return; }
+  const id = el.dataset.id;
+  if (artTip.dataset.id !== id) {
+    artTip.dataset.id = id;
+    artTip.innerHTML = `<span class="${wsCopyOf(id) ? "ws" : ""}">${esc(title(getCurated(id)))}</span>`;
+    const sq = $(".sq", el), r = sq.getBoundingClientRect(), size = r.width * 3;
+    const left = Math.max(8, Math.min(r.left, innerWidth - size - 8));
+    const top = Math.max(8, Math.min(r.top, innerHeight - size - 8));
+    artZoom.replaceChildren(sq.cloneNode(true));
+    artZoom.dataset.cat = getCurated(id).ci; // the zoom sits outside the row, so carry its highlight colours
+    clearTimeout(artZoomTimer);
+    // Already open: glide to the new square. Otherwise grow out of this square.
+    const gliding = artZoom.classList.contains("open");
+    if (!gliding) artZoom.style.transition = "none";
+    Object.assign(artZoom.style, { left: left + "px", top: top + "px", width: size + "px", height: size + "px", transformOrigin: `${r.left - left}px ${r.top - top}px` });
+    if (!gliding) {
+      artZoom.hidden = false;
+      artZoom.offsetWidth;
+      artZoom.style.transition = "";
+      artZoom.classList.add("open");
+    }
+  }
+  artTip.hidden = false;
+  const t = artTip.getBoundingClientRect();
+  artTip.style.left = Math.min(e.clientX + 14, innerWidth - t.width - 8) + "px";
+  artTip.style.top = Math.min(e.clientY + 18, innerHeight - t.height - 8) + "px";
+});
+rowsEl.addEventListener("pointerleave", hideArtHover);
+addEventListener("scroll", hideArtHover, { capture: true, passive: true });
+rowsEl.addEventListener("click", hideArtHover);
+
+// Show as many whole keywords as fit on one line; drop trailing terms instead of cutting a word.
+function fitKeywords(el, terms) {
+  const fit = () => {
+    let n = terms.length;
+    el.textContent = terms.join(" · ");
+    while (n > 1 && el.scrollWidth > el.clientWidth) el.textContent = terms.slice(0, --n).join(" · ");
+  };
+  fit();
+  new ResizeObserver(fit).observe(el);
+}
+
+function setupStrip(row, count) {
+  const strip = $(".strip", row), wrap = $(".strip-wrap", row), bar = $(".track i", row);
+  const prev = $(".prev", row), next = $(".next", row);
+  const slot = () => strip.firstElementChild.offsetWidth;
+  function update() {
+    const s = slot();
+    if (!s) return;
+    const max = strip.scrollWidth - strip.clientWidth;
+    const visible = strip.clientWidth / strip.scrollWidth;
+    bar.style.width = `${visible * 100}%`;
+    bar.style.left = `${max > 0 ? (strip.scrollLeft / max) * (1 - visible) * 100 : 0}%`;
+    const atEnd = strip.scrollLeft >= max - 2;
+    wrap.classList.toggle("at-end", atEnd);
+    prev.disabled = strip.scrollLeft <= 2;
+    next.disabled = atEnd;
+  }
+  const page = dir => {
+    const s = slot();
+    strip.scrollBy({ left: dir * Math.max(1, Math.floor(strip.clientWidth / s) - 1) * s, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  prev.addEventListener("click", () => page(-1));
+  next.addEventListener("click", () => page(1));
+
+  // Mouse drag to scroll; trackpads and touch scroll natively.
+  let startX = 0, startLeft = 0, down = false, dragged = false;
+  strip.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    down = true; dragged = false; startX = e.clientX; startLeft = strip.scrollLeft;
+  });
+  strip.addEventListener("pointermove", e => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (!dragged && Math.abs(dx) > 5) { dragged = true; strip.classList.add("dragging"); strip.setPointerCapture(e.pointerId); }
+    if (dragged) strip.scrollLeft = startLeft - dx;
+  });
+  const end = () => { down = false; if (dragged) requestAnimationFrame(() => strip.classList.remove("dragging")); };
+  strip.addEventListener("pointerup", end);
+  strip.addEventListener("pointercancel", end);
+  strip.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(update).observe(strip);
+  update();
+}
+
+function renderBrowse() {
+  $("#browse-archive").hidden = !!state.detailId;
+  $("#browse-detail").hidden = !state.detailId;
+  $$(".art").forEach(el => {
+    const id = el.dataset.id;
+    el.classList.toggle("is-current", id === state.panelId);
+    el.classList.toggle("is-compare", state.compareSel.includes(id) || state.compareSel.includes(wsCopyOf(id)?.id));
+    el.classList.toggle("in-ws", !!wsCopyOf(id));
+  });
+  document.body.classList.toggle("detail-open", !!state.detailId);
+  if (state.detailId) { renderDetail(); syncSticky(); }
+  if (state.panelId) renderPanel();
+}
+function syncSticky() {
+  const root = document.documentElement.style;
+  root.setProperty("--top-h", ($(".top")?.offsetHeight || 0) + "px");
+  root.setProperty("--head-h", ($(".detail-head")?.offsetHeight || 0) + "px");
+}
+window.addEventListener("resize", () => { if (state.detailId) syncSticky(); });
+
+function articleFields(a, { noTitle = false } = {}) {
+  const f = (k, v, empty) => `<dt>${k}</dt><dd class="${v ? "" : "empty"}">${v ? esc(v) : empty}</dd>`;
+  const i = a.info || {};
+  const src = a.url ? `<dt>Source</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc([i.journal, i.year].filter(Boolean).join(", ") || "Original article")} ↗</a></dd>` : "";
+  return (noTitle ? "" : f("Title", a.title, "Not added yet")) + f("Author", a.author, "Not added yet") + f("Description", a.desc, "Not added yet") + src;
+}
+function compareSelected(cid) {
+  const copy = wsCopyOf(cid);
+  return state.compareSel.includes(cid) || (copy && state.compareSel.includes(copy.id));
+}
+
+function renderPanel() {
+  const a = getCurated(state.panelId);
+  const c = CATEGORIES[a.ci];
+  const inWs = !!wsCopyOf(a.id);
+  const sel = compareSelected(a.id);
+  $("#panel").dataset.cat = a.ci;
+  $("#panel").innerHTML = `
+    <div class="panel-head lbl"><span>${pad(a.ci + 1)} — ${esc(c.title)}${a.title ? ` / Article ${pad(a.n)}` : ""}</span><button type="button" class="link" data-action="panel-close">Close</button></div>
+    <h2${a.title ? ' class="long"' : ""}>${esc(a.title || `Article ${pad(a.n)}`)}</h2>
+    <span class="sq" aria-hidden="true"></span>
+    <dl class="fields">${articleFields(a)}</dl>
+    <div class="menu">
+      <button type="button" data-action="open-detail" data-id="${a.id}"><span>Open article</span><span>→</span></button>
+      <button type="button" data-action="collect" data-id="${a.id}" aria-pressed="${inWs}" title="${inWs ? "Click to remove from your workspace" : "Add to your workspace"}"><span class="mark-ws">${inWs ? "In your workspace" : "Add to workspace"}</span></button>
+    </div>
+    <div class="pnav">
+      <button type="button" class="link" data-action="panel-step" data-dir="-1" ${a.n <= 1 ? "disabled" : ""}>← Previous</button>
+      <button type="button" class="link" data-action="panel-step" data-dir="1" ${a.n >= c.count ? "disabled" : ""}>Next →</button>
+    </div>`;
+}
+function openPanel(id, focus) {
+  state.panelId = id;
+  const p = $("#panel");
+  renderPanel();
+  p.classList.add("open");
+  p.setAttribute("aria-hidden", "false");
+  renderBrowse();
+  const el = $(`.art[data-id="${id}"]`);
+  if (el) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  if (focus) $("[data-action=panel-close]", p).focus({ preventScroll: true });
+}
+function closePanel(refocus = true) {
+  const p = $("#panel");
+  if (!p.classList.contains("open")) return;
+  p.classList.remove("open");
+  p.setAttribute("aria-hidden", "true");
+  const id = state.panelId;
+  state.panelId = null;
+  renderBrowse();
+  if (refocus && id) $(`.art[data-id="${id}"]`)?.focus({ preventScroll: true });
+}
+
+function toggleCompareCurated(cid) {
+  const copy = wsCopyOf(cid);
+  if (copy && state.compareSel.includes(copy.id)) return toggleCompare(copy.id);
+  toggleCompare(copy ? copy.id : cid);
+}
+
+function renderDetail() {
+  const a = getCurated(state.detailId);
+  const c = CATEGORIES[a.ci];
+  const inWs = !!wsCopyOf(a.id);
+  const sel = compareSelected(a.id);
+  $("#browse-detail").dataset.cat = a.ci;
+  $("#browse-detail").innerHTML = `
+    <div class="stage-head lbl detail-head">
+      <button type="button" class="link" data-action="back-archive">← Research archive</button>
+      <span>${pad(a.ci + 1)} — ${esc(c.title)} / Article ${pad(a.n)} of ${pad(c.count)}</span>
+    </div>
+    <div class="detail">
+      <div class="detail-left">
+        <h2 class="detail-title">${esc(a.title || `Article ${pad(a.n)}`)}</h2>
+        <dl class="fields">${articleFields(a, { noTitle: true })}<dt>Category</dt><dd>${pad(a.ci + 1)} ${esc(c.title)}</dd></dl>
+        <div class="menu">
+          <button type="button" data-action="collect" data-id="${a.id}" aria-pressed="${inWs}" title="${inWs ? "Click to remove from your workspace" : "Add to your workspace"}"><span class="mark-ws">${inWs ? "In your workspace" : "Add to workspace"}</span></button>
+          ${inWs ? `<button type="button" data-action="goto-ws-article" data-id="${wsCopyOf(a.id).id}"><span>Open in workspace</span><span>→</span></button>` : ""}
+        </div>
+        <div class="pnav">
+          <button type="button" class="link" data-action="detail-step" data-dir="-1" ${a.n <= 1 ? "disabled" : ""}>← Article ${pad(Math.max(1, a.n - 1))}</button>
+          <button type="button" class="link" data-action="detail-step" data-dir="1" ${a.n >= c.count ? "disabled" : ""}>Article ${pad(Math.min(c.count, a.n + 1))} →</button>
+        </div>
+      </div>
+      <div>
+        ${a.info.body ? `<div class="lens-bar" id="lens-bar"></div><div class="lens-body" id="lens"></div>`
+          : `<p class="prose ${a.text ? "" : "empty"}">${a.text ? esc(a.text) : "The full text for this article has not been added to the archive yet. Add it to your workspace to attach a PDF or paste the text, then analyze it."}</p>`}
+      </div>
+    </div>`;
+  if (a.info.body) renderLens();
+}
+
+/* ---------- Article lenses (Browse article view) ---------- */
+// Text plus five reading views; each highlights the article in place.
+const LENSES = [["text", "Text"], ["frequency", "Word frequency"], ["keywords", "Keywords"], ["phrases", "Phrase patterns"], ["similar", "Similar articles"], ["compare", "Article comparison"]];
+const lens = { tab: "text", focus: null, hl: "both", cmp: null, cmpView: "text" };
+// Highlight letters spell a word for each category: g r i d by default (01), then order, attention, chaos, nature, history and break for 02–07.
+const CAT_LETTERS = { 1: "order", 2: "attention", 3: "chaos", 4: "nature", 5: "history", 6: "break" };
+const catOf = a => a.ci ?? (a.origin ? getCurated(a.origin)?.ci : undefined);
+const hlWord = a => CAT_LETTERS[catOf(a)] || "grid";
+const isGridLetter = (ch, word = "grid") => word.includes(ch.toLowerCase());
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Escape text and wrap every term in the map (term → mark class), longest terms first.
+function hlText(s, map) {
+  if (!map || !map.size) return esc(s);
+  const re = new RegExp("(?<![\\p{L}-])(" + [...map.keys()].sort((x, y) => y.length - x.length).map(t => t.split(" ").map(reEsc).join("\\s+")).join("|") + ")(?:['’]s)?(?![\\p{L}-])", "giu");
+  let out = "", last = 0, m;
+  while ((m = re.exec(s))) {
+    out += esc(s.slice(last, m.index)) + `<mark class="${map.get(m[1].toLowerCase().replace(/\s+/g, " "))}">${esc(m[0])}</mark>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(s.slice(last));
+}
+// Archive articles (and their workspace copies) carry structured body blocks and a reading list;
+// a person's own texts fall back to their paragraphs.
+const lensInfo = a => a.curated ? a.info : a.origin ? getCurated(a.origin).info : {};
+const bodyOf = a => lensInfo(a).body || (a.text || "").split(/\n{2,}/).map(s => s.trim()).filter(Boolean).map(s => ["p", s]);
+// Every other text in the archive or library, never this article or another copy of it.
+const isSameArticle = (a, o) => o.id === a.id || o.id === a.origin || (o.origin && (o.origin === a.id || o.origin === a.origin));
+// Browse and Workspace each render their own lens bar; work only in the visible one.
+const lensRoot = () => state.mode === "workspace" ? $("#view-workspace") : $("#browse-detail");
+function lensArticle() {
+  return state.mode === "workspace" ? getArticle(state.activeId) : getCurated(state.detailId);
+}
+function readerHTML(a, map) {
+  return `<div class="reader">${bodyOf(a).map(([k, s]) =>
+    k === "h" ? `<h3>${esc(s)}</h3>` : k === "s" ? `<h4>${esc(s)}</h4>` : `<p${k === "eq" ? ' class="eq"' : k === "li" ? ' class="li"' : ""}>${k === "eq" ? esc(s) : hlText(s, map)}</p>`).join("")}</div>`;
+}
+// Keyword-in-context rows aligned on the matched term.
+function alignedKwic(a, term, max = 8) {
+  const re = new RegExp("(?<![\\p{L}-])" + term.split(" ").map(reEsc).join("\\s+") + "(?![\\p{L}-])", "giu");
+  const rows = [];
+  let m;
+  while ((m = re.exec(a.text)) && rows.length < max) {
+    rows.push(`<div class="row"><span class="L"><span>${esc(a.text.slice(Math.max(0, m.index - 70), m.index).replace(/\s+/g, " "))}</span></span><mark class="hp">${esc(m[0])}</mark><span class="R">${esc(a.text.slice(m.index + m[0].length, m.index + m[0].length + 70).replace(/\s+/g, " "))}</span></div>`);
+  }
+  return rows.length ? `<div class="lens-kwic">${rows.join("")}</div>` : `<p class="note">No exact matches</p>`;
+}
+const termMap = (terms, cls) => new Map(terms.map(t => [t, cls]));
+
+function renderLens() {
+  const a = lensArticle();
+  const bar = $("#lens-bar", lensRoot()), box = $("#lens", lensRoot());
+  if (!a || !hasText(a) || !bar || !box) return;
+  const keys = {
+    text: "",
+    frequency: `${lens.hl === "both" || lens.hl === "words" ? `<span><i class="k-pink"></i>Words starting with ${[...hlWord(a)].join(" ")}</span>` : ""}${lens.hl === "both" || lens.hl === "letters" ? `<span><i class="k-green"></i>Letters ${[...hlWord(a)].join(" ")}</span>` : ""}<span>Size + tone = frequency</span><span>Uppercase = starts with ${[...hlWord(a)].join(" ")}</span>`, // only the colors the Both / Words / Letters / Off switch shows
+    keywords: `<span><i class="k-pink"></i>Keyword</span><span><i class="k-green"></i>Selected keyword</span>`,
+    phrases: `<span><i class="k-green"></i>Recurring phrase</span><span>Aligned on the phrase</span>`,
+    similar: `<span><i class="k-green"></i>Word shared with this article</span>`,
+    compare: `<span><i class="k-pink"></i>Only in this article</span><span><i class="k-cyan"></i>Only in compared article</span><span><i class="k-green"></i>In both</span>`,
+  };
+  bar.innerHTML = `<div class="actions" role="tablist" style="gap:8px">${LENSES.map(([k, l]) => `<button type="button" class="btn${lens.tab === k ? " primary" : ""}" role="tab" aria-selected="${lens.tab === k}" data-action="lens" data-tab="${k}">${l}</button>`).join("")}</div>
+    ${keys[lens.tab] ? `<div class="lens-key">${keys[lens.tab]}</div>` : ""}`;
+  box.innerHTML = { text: () => readerHTML(a, null), frequency: lensFrequency, keywords: lensKeywords, phrases: lensPhrases, similar: lensSimilar, compare: lensCompare }[lens.tab](a);
+  sizeCompareCols();
+  syncCompareScroll();
+  vtMount();
+  vfMount();
+}
+
+function lensFrequency(a) {
+  const an = analyze(a);
+  const list = an.top.slice(0, 240);
+  const max = Math.log(list[0]?.count || 2);
+  const words = [...list].sort((x, y) => x.term.localeCompare(y.term)).map(t => {
+    const v = Math.log(t.count) / max;
+    const g = Math.round(185 - 168 * v);
+    const hw = hlWord(a), grid = isGridLetter(t.term[0], hw);
+    const word = grid ? t.term.toUpperCase() : t.term;
+    const letters = s => [...s].map(c => isGridLetter(c, hw) ? `<span class="gl">${esc(c)}</span>` : esc(c)).join("");
+    return `<button type="button" class="${grid ? "gw" : ""}${lens.focus === t.term ? " on" : ""}" data-action="lens-focus" data-term="${esc(t.term)}" title="${esc(t.term)} × ${t.count}" style="font-size:${(11 + v * 38).toFixed(1)}px;font-weight:${Math.round(300 + v * 500)};color:rgb(${g},${g},${g})"><span class="core">${letters(word)}</span>, </button>`;
+  }).join("");
+  const seg = ["both", "words", "letters", "off"].map(k => `<button type="button" data-action="lens-hl" data-val="${k}" aria-pressed="${lens.hl === k}">${{ both: "Both", words: "Words", letters: "Letters", off: "Off" }[k]}</button>`).join("");
+  const sel = lens.focus && an.freq.has(lens.focus)
+    ? `<div class="lens-sec" style="border-bottom:0"><span class="lbl mute">Selected · ${esc(lens.focus)} · ${an.freq.get(lens.focus)}×</span>${alignedKwic(a, lens.focus, 6)}</div>` : "";
+  return `<div class="lens-sec">
+      <div class="actions" style="justify-content:space-between"><span class="lbl mute tnum">${plural(an.words, "word")} · top ${list.length} terms · A → Z</span><span class="actions" style="gap:12px;align-items:center"><span class="seg">${seg}</span><button type="button" class="btn" data-action="lens-pdf">Export as PDF</button></span></div>
+    </div>
+    <div class="wflow hl-${lens.hl}">${words}</div>
+    <p class="note" style="margin-top:14px">Common words like “the” and “of” are left out. Select a word to see it in context.</p>
+    ${sel}`;
+}
+
+function lensKeywords(a) {
+  const an = analyze(a);
+  const kws = an.keywords.slice(0, 20);
+  const maxK = kws[0]?.score || 1;
+  const f = lens.focus && kws.some(k => k.term === lens.focus) ? lens.focus : null;
+  const cloud = kws.map(k => { const v = k.score / maxK; return `<button type="button" class="${f === k.term ? "on" : ""}" data-action="lens-focus" data-term="${esc(k.term)}" style="font-size:${(13 + v * 26).toFixed(1)}px;font-weight:${Math.round(300 + v * 500)}"><mark class="hk">${esc(k.term)}</mark></button>`; }).join("");
+  const map = f ? termMap([f], "hf") : termMap(kws.slice(0, 12).map(k => k.term), "hk");
+  return `<div class="lens-sec">
+      <span class="lbl mute">${f ? `Selected · ${esc(f)} · ${countIn(a, f)}× in the text` : "Main concepts, scored by frequency and how widely they spread through the text"}</span>
+      <div class="kw-cloud">${cloud}</div>
+      ${f ? `<button type="button" class="link" data-action="lens-focus" data-term="">Clear selection</button>` : `<p class="note">The top 12 are highlighted in the text below. Select one to follow it alone.</p>`}
+    </div>
+    ${readerHTML(a, map)}`;
+}
+
+function lensPhrases(a) {
+  const an = analyze(a);
+  const ph = an.phrases.slice(0, 14);
+  const f = lens.focus && ph.some(p => p.term === lens.focus) ? lens.focus : ph[0]?.term;
+  const map = termMap(ph.map(p => p.term), "hp");
+  if (f) map.set(f, "hf");
+  return `<div class="lens-sec">
+      <span class="lbl mute">Word combinations that recur at least twice</span>
+      <div class="plist">${ph.map(p => `<button type="button" class="${p.term === f ? "on" : ""}" data-action="lens-focus" data-term="${esc(p.term)}"><mark class="hp">${esc(p.term)}</mark></button><span class="tnum">${p.count}×</span>`).join("")}</div>
+    </div>
+    ${f ? `<div class="lens-sec"><span class="lbl mute">“${esc(f)}” in context</span>${alignedKwic(a, f, 8)}</div>` : ""}
+    ${readerHTML(a, map)}`;
+}
+
+function lensSimilar(a) {
+  const an = analyze(a);
+  const stem = w => w.replace(/(ies)$/, "y").replace(/(?<!s)s$/, "");
+  const vocab = new Map(an.top.slice(0, 120).map(t => [stem(t.term), t.term]));
+  const cards = (lensInfo(a).related || []).map(r => {
+    const toks = tokenize(r.title).filter(isContent);
+    const shared = [...new Set(toks.filter(w => vocab.has(stem(w))))];
+    return { r, shared, score: toks.length ? shared.length / new Set(toks).size : 0 };
+  }).sort((x, y) => y.score - x.score || y.r.year - x.r.year);
+  const archive = Object.keys(CURATED_DETAILS).map(getCurated)
+    .concat(state.ws.filter(o => !o.origin))
+    .filter(o => hasText(o) && !isSameArticle(a, o))
+    .map(o =>({ o, sim: cosine(an.freq, analyze(o).freq) })).sort((x, y) => y.sim - x.sim).slice(0, 4);
+  const card = ({ r, shared, score }) => {
+    const filled = Math.round(score * 10);
+    return `<div class="simcard">
+      <div><span class="big">${Math.round(score * 100)}</span><span class="lbl mute" style="display:block">%</span><span class="meter">${Array.from({ length: 10 }, (_, i) => `<i class="${i < filled ? "f" : ""}"></i>`).join("")}</span></div>
+      <div><h4>${hlText(r.title, termMap(shared, "hp"))}</h4><span class="lbl mute">${esc(r.author)} · ${r.year} · ${esc(r.venue)}</span></div>
+      <a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">Open ↗</a>
+    </div>`;
+  };
+  return `<div class="lens-sec">
+      <span class="lbl mute">${state.mode === "workspace" ? "In the archive and your library" : "In this archive"}</span>
+      ${archive.length ? archive.map(x => `<div class="rel"><span>${esc(title(x.o))}</span><span class="tnum">${Math.round(x.sim * 100)}%</span></div>`).join("")
+        : ""}
+    </div>
+    ${cards.length ? `<div class="lens-sec" style="border-bottom:0;margin-bottom:0;padding-bottom:0">
+      <span class="lbl mute">${esc(lensInfo(a).relatedNote || "Works this article cites on related ideas")}</span>
+      <p class="note">Score = share of each title’s words that are also among this article’s 120 most frequent terms.</p>
+    </div>
+    ${cards.map(card).join("")}` : ""}`;
+}
+
+// In Browse, an archive article can be compared with every other archive article (never the audience's own texts);
+// in Workspace, only with articles in the library: ones collected from Browse or added by the user.
+function compareOptions(a) {
+  if (state.mode === "browse") {
+    const ord = id => id.split("-").slice(1).map(Number);
+    return Object.keys(CURATED_DETAILS)
+      .sort((x, y) => ord(x)[0] - ord(y)[0] || ord(x)[1] - ord(y)[1])
+      .map(getCurated)
+      .filter(o => hasText(o) && !isSameArticle(a, o))
+      .map(o => ({ id: o.id, label: `${pad(o.ci + 1)}·${pad(o.n)} ${title(o)}`, get: () => o }));
+  }
+  return state.ws
+    .filter(o => hasText(o) && !isSameArticle(a, o))
+    .map(o => ({ id: o.id, label: title(o), get: () => o }));
+}
+function lensCompare(a) {
+  const opts = compareOptions(a);
+  if (!opts.length) return `<div class="lens-sec"><p class="note">Nothing to compare with yet. Add another article to your library, from Browse or your own, and it will appear here.</p></div>`;
+  const pick = opts.find(o => o.id === lens.cmp) || opts[0];
+  lens.cmp = pick.id;
+  const B = pick.get();
+  const d = compareData(a, B);
+  // Pink = only this article, cyan = only the compared article, green = both.
+  const mapA = new Map([...d.onlyA.map(t => [t, "hk"]), ...d.shared.map(t => [t, "hp"])]);
+  const mapB = new Map([...d.onlyB.map(t => [t, "hc"]), ...d.shared.map(t => [t, "hp"])]);
+  const list = (terms, cls) => terms.length ? terms.map(t => cls ? `<mark class="${cls}">${esc(t)}</mark>` : esc(t)).join(" ") : `<span class="note">None</span>`;
+  return `<div class="lens-sec">
+      <div class="lens-pick" style="justify-content:space-between">
+        <label class="lens-pick"><span class="lbl mute">Compare with</span><select id="lens-cmp">${opts.map(o => `<option value="${esc(o.id)}"${o.id === pick.id ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>
+        <span class="actions" style="gap:8px">${[["text", "Compare as text"], ["visual", "Compare as visual 1"], ["visual2", "Compare as visual 2"], ["visual3", "Compare as visual 3"]].map(([k, l]) => `<button type="button" class="btn${lens.cmpView === k ? " primary" : ""}" data-action="lens-cmp-view" data-val="${k}" aria-pressed="${lens.cmpView === k}">${l}</button>`).join("")}<button type="button" class="btn" data-action="lens-pdf">Export as PDF</button></span>
+      </div>
+    </div>
+    <div class="lens-sec">
+      <div class="ab"><div><span class="big-stat">${Math.round(d.sim * 100)}%</span><p class="note">Vocabulary similarity. ${fmt(d.interCount)} shared terms.</p></div>
+      <div><span class="lbl mute">Bridging terms</span><div class="terms">${list(d.bridges, "hp")}</div></div></div>
+    </div>
+    <div class="lens-sec">
+      <div class="ab3">
+        <div><span class="lbl mute">Only in this article</span><div class="terms">${list(d.onlyA, "hk")}</div></div>
+        <div><span class="lbl">In both</span><div class="terms">${list(d.shared, "hp")}</div></div>
+        <div><span class="lbl mute">Only in compared article</span><div class="terms">${list(d.onlyB, "hc")}</div></div>
+      </div>
+    </div>
+    ${lens.cmpView === "visual3" ? vfHTML(a, B) : lens.cmpView === "visual2" ? vtHTML(a, B) : lens.cmpView === "visual" ? compareVisualHTML(a, B, d) : `<div class="cmp-cols" id="cmp-cols">
+      <div class="cmp-col"><div class="cmp-col-head lbl"><span class="mute">This article</span><span>${esc(title(a))}</span></div>${readerHTML(a, mapA)}</div>
+      <div class="cmp-col"><div class="cmp-col-head lbl"><span class="mute">Compared article</span><span>${esc(title(B))}</span></div>${readerHTML(B, mapB)}</div>
+    </div>`}`;
+}
+// Stepped chart in the manner of a lecture-calendar poster: the compared words run A to Z, top to bottom.
+// Each word's block reaches as far right as it is frequent (uses per 1,000 words, the higher of the two
+// texts, so a short text is not drowned out by a long one); its label sits at the block's edge.
+function compareVisualHTML(A, B, d) {
+  const rate = (an, w) => (an.freq.get(w) || 0) / Math.max(1, an.words) * 1000;
+  const groups = [[d.onlyA, "k-pink"], [d.shared, "k-green"], [d.onlyB, "k-cyan"]];
+  const rows = groups.flatMap(([terms, cls]) => terms.map(t => ({ t, cls, ca: d.a.freq.get(t) || 0, cb: d.b.freq.get(t) || 0, r: Math.max(rate(d.a, t), rate(d.b, t)) })))
+    .sort((x, y) => x.t.localeCompare(y.t));
+  const max = Math.max(...rows.map(r => r.r), 1e-9);
+  const body = rows.map((r, i) => {
+    const v = r.r / max;
+    const w = (6 + v * 58).toFixed(1);
+    const counts = [r.ca ? `this article ${r.ca}×` : "", r.cb ? `compared ${r.cb}×` : ""].filter(Boolean).join(" · ");
+    return `<div class="vrow" style="--w:${w}%">
+      <i class="vbar ${r.cls}"></i><i class="vline"></i>
+      <span class="vlab"><b>${pad(i + 1)}) ${esc(r.t.toUpperCase())}</b><span>${counts}</span></span>
+    </div>`;
+  }).join("");
+  return `<div class="vposter">
+      <div class="vhead"><span>${esc(title(A))}</span><span>${esc(title(B))}</span></div>
+      ${body}
+    </div>`;
+}
+// Compare as visual 2: one cell per keyword. Each article is cut into five equal parts, in reading order,
+// and each part gets one line of the cell (this article above the rule, compared article below).
+// A line shows the article's own words around the keyword's first use in that part, lined up so the
+// keyword sits on the cell's centre axis and is highlighted. A part that never uses the word shows grey,
+// unhighlighted.
+// Colour = the Compare as text highlights.
+const VT = { sel: null, A: null, B: null, data: null };
+// Read the open article's highlight pair from CSS, so per-category colours carry into the visuals.
+const VT_VAR = { A: "--hl-pink", B: "--neon-blue", S: "--hl-green" };
+const VT_RGB = new Proxy({}, { get: (_, k) => {
+  const v = getComputedStyle($("#browse-detail")).getPropertyValue(VT_VAR[k]).trim();
+  const m = v.match(/\d+/g);
+  return v.startsWith("#") ? [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)).join(",") : m ? m.slice(0, 3).join(",") : "0,0,0";
+} });
+const VT_LABEL = { A: "Only in this article", B: "Only in compared article", S: "In both" };
+const VT_PARTS = 5;
+
+function vtWords(art) {
+  const raw = art.text.split(/\s+/).filter(Boolean);
+  return { raw, norm: raw.map(w => tokenize(w)) };
+}
+function vtData(A, B) {
+  const a = analyze(A), b = analyze(B), wa = vtWords(A), wb = vtWords(B);
+  const rate = (an, w) => (an.freq.get(w) || 0) / Math.max(1, an.words) * 1000;
+  // Per part: how often the term is used, and where it is first used.
+  const parts = (W, term) => Array.from({ length: VT_PARTS }, (_, i) => {
+    const s0 = Math.round(i * W.raw.length / VT_PARTS), s1 = Math.round((i + 1) * W.raw.length / VT_PARTS);
+    let c = 0, at = -1;
+    for (let k = s0; k < s1; k++) { const n = W.norm[k].filter(x => x === term).length; if (n) { c += n; if (at < 0) at = k; } }
+    return { c, r: c / Math.max(1, s1 - s0) * 1000, at: at < 0 ? Math.floor((s0 + s1) / 2) : at };
+  });
+  const pool = new Set([...a.keywords.slice(0, 40), ...b.keywords.slice(0, 40), ...a.top.slice(0, 26), ...b.top.slice(0, 26)].map(k => k.term));
+  const terms = [...pool].map(term => {
+    const ca = a.freq.get(term) || 0, cb = b.freq.get(term) || 0, ra = rate(a, term), rb = rate(b, term);
+    // Same key as Compare as text: pink only in this article, cyan only in the compared one, green in both.
+    const cls = ca && cb ? "S" : ca ? "A" : "B";
+    return { term, ca, cb, ra, rb, cls, r: Math.max(ra, rb), pa: parts(wa, term), pb: parts(wb, term) };
+  }).sort((x, y) => y.r - x.r || x.term.localeCompare(y.term)).slice(0, 30);
+  return { a, b, wa, wb, terms, byTerm: new Map(terms.map(t => [t.term, t])) };
+}
+
+function vtLine(W, p, rgb, rule) {
+  const left = W.raw.slice(Math.max(0, p.at - 8), p.at), right = W.raw.slice(p.at + 1, p.at + 9);
+  const l = left.map(w => `<span>${esc(w)} </span>`).join("");
+  const r = right.map(w => `<span> ${esc(w)}</span>`).join("");
+  return `<span class="vt-line${p.c ? "" : " none"}${rule ? " vt-rule" : ""}"><span class="vt-l"><span>${l}</span></span><span class="vt-kw"${p.c ? ` style="background:rgb(${rgb})"` : ""}>${esc(W.raw[p.at] || "")}</span><span class="vt-r">${r}</span></span>`;
+}
+
+function vtHTML(A, B) {
+  if (VT.A?.id !== A.id || VT.B?.id !== B.id) { VT.sel = null; VT.data = null; }
+  VT.A = A; VT.B = B;
+  const d = VT.data || (VT.data = vtData(A, B));
+  const cells = [...d.terms].sort((x, y) => x.term.localeCompare(y.term)).map(t => {
+    const rgb = VT_RGB[t.cls];
+    const rows = t.pa.map(p => vtLine(d.wa, p, rgb, false)).join("") + t.pb.map((p, i) => vtLine(d.wb, p, rgb, i === 0)).join("");
+    return `<button type="button" data-action="vt-pick" class="vt-cell ${t.cls}${VT.sel === t.term ? " on" : ""}" data-w="${esc(t.term)}" aria-pressed="${VT.sel === t.term}">
+        <span class="vt-k"><span><i style="background:rgb(${rgb})"></i>${esc(t.term)}</span><span>${t.ca} · ${t.cb}</span></span>
+        <span class="vt-text">${rows}</span>
+      </button>`;
+  }).join("");
+  return `<div class="vt-wrap">
+      <div class="vt${VT.sel ? " pinned" : ""}" id="vt">${cells}</div>
+      <p class="note" style="margin-top:8px">Hover a word for its counts. Click to keep it highlighted; click again to let go.</p>
+    </div>`;
+}
+
+const vtTip = document.createElement("div");
+vtTip.className = "art-tip"; vtTip.hidden = true;
+vtTip.style.textTransform = "none"; vtTip.style.letterSpacing = "0"; vtTip.style.fontSize = "12px";
+document.body.append(vtTip);
+function vtMount() {
+  const el = $("#vt", lensRoot());
+  if (!el) { vtTip.hidden = true; return; }
+  el.addEventListener("pointermove", e => {
+    const c = e.target.closest(".vt-cell");
+    el.classList.toggle("hovering", !!c);
+    $$(".vt-cell.hot", el).forEach(x => x !== c && x.classList.remove("hot"));
+    if (!c) { vtTip.hidden = true; return; }
+    c.classList.add("hot");
+    const t = VT.data.byTerm.get(c.dataset.w), per = r => r.toFixed(1);
+    vtTip.innerHTML = `<span style="text-transform:uppercase;letter-spacing:0.06em;font-size:11px;background:rgb(${VT_RGB[t.cls]});padding:1px 3px;margin-left:-3px">${esc(t.term)}</span><br>
+      This article ${t.ca}× <span class="mute">· ${per(t.ra)} per 1,000 words</span><br>Compared ${t.cb}× <span class="mute">· ${per(t.rb)} per 1,000 words</span><br><span class="mute">${VT_LABEL[t.cls]}</span>`;
+    vtTip.hidden = false;
+    const r = vtTip.getBoundingClientRect();
+    vtTip.style.left = Math.min(e.clientX + 14, innerWidth - r.width - 8) + "px";
+    vtTip.style.top = Math.min(e.clientY + 18, innerHeight - r.height - 8) + "px";
+  });
+  el.addEventListener("pointerleave", () => { vtTip.hidden = true; el.classList.remove("hovering"); $$(".vt-cell.hot", el).forEach(x => x.classList.remove("hot")); });
+}
+window.addEventListener("scroll", () => { vtTip.hidden = true; }, { capture: true, passive: true });
+function vtRefresh() {
+  const w = $(".vt-wrap", lensRoot());
+  if (!w || !VT.A) return;
+  w.outerHTML = vtHTML(VT.A, VT.B);
+  vtMount();
+}
+// Compare as visual 3: the word-frequency view for both articles at once. The most-used words of either
+// text run A to Z; a word's size, weight and tone grow with how often it is used (uses per 1,000 words, the
+// higher of the two texts, so a long article doesn't outweigh a short one). The highlight is the
+// Compare as text key: pink only in this article, cyan only in the compared one, green in both.
+function vfData(A, B) {
+  const a = analyze(A), b = analyze(B);
+  const rate = (an, w) => (an.freq.get(w) || 0) / Math.max(1, an.words) * 1000;
+  const terms = [...new Set([...a.top.slice(0, 140), ...b.top.slice(0, 140)].map(t => t.term))].map(term => {
+    const ca = a.freq.get(term) || 0, cb = b.freq.get(term) || 0, ra = rate(a, term), rb = rate(b, term);
+    return { term, ca, cb, ra, rb, r: Math.max(ra, rb), cls: ca && cb ? "S" : ca ? "A" : "B" };
+  });
+  return { terms, max: Math.max(...terms.map(t => t.r), 1e-9), min: Math.min(...terms.map(t => t.r)), byTerm: new Map(terms.map(t => [t.term, t])) };
+}
+let vfCache = null;
+function vfHTML(A, B) {
+  if (vfCache?.key !== A.id + "|" + B.id) vfCache = { key: A.id + "|" + B.id, d: vfData(A, B) };
+  // Log scale from the least- to the most-used word shown, as in Word frequency.
+  const d = vfCache.d, span = Math.log(d.max / d.min) || 1;
+  const cls = { A: "hk", B: "hc", S: "hp" };
+  const words = [...d.terms].sort((x, y) => x.term.localeCompare(y.term)).map(t => {
+    const v = Math.log(t.r / d.min) / span, g = Math.round(150 - 150 * v);
+    return `<span data-w="${esc(t.term)}" style="font-size:${(11 + v * 46).toFixed(1)}px;font-weight:${Math.round(300 + v * 550)};color:rgb(${g},${g},${g})"><mark class="${cls[t.cls]}" style="color:inherit">${esc(t.term)}</mark>, </span>`;
+  }).join("");
+  return `<div class="vf" id="vf">${words}</div>
+    <p class="note" style="margin-top:8px">The more a word is used, the larger it is (uses per 1,000 words, in whichever article uses it more). Hover a word for its counts.</p>`;
+}
+function vfMount() {
+  const el = $("#vf", lensRoot());
+  if (!el) return;
+  el.addEventListener("pointermove", e => {
+    const w = e.target.closest("[data-w]");
+    el.classList.toggle("hovering", !!w);
+    $$("span.hot", el).forEach(x => x !== w && x.classList.remove("hot"));
+    if (!w) { vtTip.hidden = true; return; }
+    w.classList.add("hot");
+    const t = vfCache.d.byTerm.get(w.dataset.w);
+    vtTip.innerHTML = `<span style="text-transform:uppercase;letter-spacing:0.06em;font-size:11px;background:rgb(${VT_RGB[t.cls]});padding:1px 3px;margin-left:-3px">${esc(t.term)}</span><br>
+      This article ${t.ca}× <span class="mute">· ${t.ra.toFixed(1)} per 1,000 words</span><br>Compared ${t.cb}× <span class="mute">· ${t.rb.toFixed(1)} per 1,000 words</span><br><span class="mute">${VT_LABEL[t.cls]}</span>`;
+    vtTip.hidden = false;
+    const r = vtTip.getBoundingClientRect();
+    vtTip.style.left = Math.min(e.clientX + 14, innerWidth - r.width - 8) + "px";
+    vtTip.style.top = Math.min(e.clientY + 18, innerHeight - r.height - 8) + "px";
+  });
+  el.addEventListener("pointerleave", () => { vtTip.hidden = true; el.classList.remove("hovering"); $$("span.hot", el).forEach(x => x.classList.remove("hot")); });
+}
+// The two comparison columns fill exactly the space between the pinned tab bar and the bottom of
+// the scroll area, so at the page's very end they sit docked right under the tabs, headers in view.
+function sizeCompareCols() {
+  const cols = $("#cmp-cols", lensRoot()), bar = $("#lens-bar", lensRoot());
+  if (!cols || !bar) return;
+  const stage = state.mode === "workspace" && $("#stage").scrollHeight > $("#stage").clientHeight ? $("#stage") : null;
+  const view = stage ? stage.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+  const scrollH = stage ? stage.scrollHeight : document.documentElement.scrollHeight;
+  const colsEnd = cols.getBoundingClientRect().bottom - view.top + (stage ? stage.scrollTop : scrollY);
+  const below = scrollH - colsEnd;   // page padding etc. under the columns
+  const barBottom = view.top + parseFloat(getComputedStyle(bar).top) + bar.offsetHeight;
+  cols.style.setProperty("--cmp-h", Math.max(320, view.bottom - barBottom - below) + "px");
+}
+window.addEventListener("resize", sizeCompareCols);
+function syncCompareScroll() {
+  const cols = $("#cmp-cols", lensRoot()), bar = $("#lens-bar", lensRoot());
+  if (cols && bar) cols.classList.toggle("live", cols.getBoundingClientRect().top <= bar.getBoundingClientRect().bottom + 1);
+}
+// Capture catches the window's scroll and the workspace stage's alike.
+document.addEventListener("scroll", syncCompareScroll, { capture: true, passive: true });
+
+/* ---------- Workspace ---------- */
+// Each tab opens its own view; none depends on another being visited first.
+const TABS = [["collect", "Collect"], ["analyze", "Analyze"], ["compare", "Compare"], ["visualize", "Visualize"], ["export", "Export"]];
+// Tabs listed here can be clicked; the others stay visible but inactive. Add a key to switch one back on.
+const ENABLED_TABS = ["collect"];
+// Buttons tied to a switched-off tab keep their look but can't be hovered or clicked.
+const lock = tab => ENABLED_TABS.includes(tab) ? "" : ' data-locked="1" aria-disabled="true" tabindex="-1"';
+const vizReady = () => { const a = vizSourceArticles(); return a.length > 0 && a.every(hasText); };
+function goTab(tab) {
+  if (!ENABLED_TABS.includes(tab)) return;
+  const active = getArticle(state.activeId);
+  state.addOpen = false;
+  if (tab === "collect") state.stage = "collect";
+  else if (tab === "analyze") {
+    if (active && hasText(active)) state.stage = "analysis";
+    else { state.stage = "pick"; state.pickFor = "analyze"; }
+  } else if (tab === "compare") {
+    if (state.compareSel.length === 2) { state.pair = state.compareSel.map(resolveForCompare); state.stage = "compare"; }
+    else state.stage = "pick-compare";
+  } else {
+    if (vizReady()) { state.stage = "viz"; state.vizTab = tab; }
+    else if (active && hasText(active)) { startViz({ type: "single", id: active.id }, tab); return; }
+    else { state.stage = "pick"; state.pickFor = tab; }
+  }
+  state.mode = "workspace";
+  renderAll();
+}
+// There is no blank "select an article" view: fall back to the first library article, or to Collect when the library is empty.
+function settleStage() {
+  const a = getArticle(state.activeId);
+  const needsArticle = ["empty", "article", "analysis", "attach"].includes(state.stage) && !a;
+  const brokenPair = state.stage === "compare" && !(state.pair && state.pair.every(getArticle));
+  if (state.stage !== "empty" && !needsArticle && !brokenPair) return;
+  if (state.ws.length) { state.activeId = state.ws[0].id; state.stage = "article"; }
+  else if (store.kind !== "loading") state.stage = "collect"; // wait for the saved library before choosing
+}
+function renderWorkspace() {
+  settleStage();
+  const body = $("#ws-body");
+  body.classList.toggle("viz", state.stage === "viz");
+  if (state.stage === "viz") { renderViz(body); return; }
+  body.innerHTML = `<div class="lib">${libraryHTML()}</div><div class="stage" id="stage">${stageHTML()}</div>`;
+  renderLens();
+}
+
+function libraryHTML() {
+  const add = state.addOpen ? addHTML() : "";
+  const items = state.ws.map((a, i) => {
+    return `<li class="lib-row${a.id === state.activeId ? " active" : ""}">
+      <button type="button" class="lib-open" data-action="ws-open" data-id="${a.id}">
+        <span class="lib-num">${pad(i + 1)}</span>
+        <span class="lib-title">${esc(title(a))}</span>
+      </button>
+    </li>`;
+  }).join("");
+  const empty = store.kind === "loading"
+    ? `<div class="lib-empty"><span class="mute">Loading your library…</span></div>`
+    : `<div class="lib-empty"><span>Your library is empty.</span><span class="note">Upload a PDF, paste text or a link, or collect articles from Browse.</span></div>`;
+  const storeNote = { account: "Saved to your account. Only you can see this library.", browser: "Saved in this browser only.", memory: "This browser can’t save. The library clears when you leave.", loading: "" }[store.kind];
+  return `
+    <div class="lib-head"><span class="lbl">Library (${pad(state.ws.length)})</span><span class="actions"><button type="button" class="btn${state.stage === "collect" ? " primary" : ""}" data-action="add-toggle">+ Add article</button></span></div>
+    ${state.ws.length ? `<ol class="lib-list">${items}</ol>` : empty}
+    <p class="lib-foot note">${storeNote}</p>`;
+}
+function analyzeWords(a) { return a._words ?? (a._words = tokenize(a.text).length); }
+
+function addHTML() {
+  const t = state.addTab;
+  const tab = (id, label) => `<button type="button" role="tab" aria-selected="${t === id}" data-action="add-tab" data-tab="${id}">${label}</button>`;
+  let body = "";
+  if (t === "pdf") body = `
+    <div class="drop" id="drop">
+      <span class="lbl">Upload a PDF</span>
+      <span class="note">Drop a file here or choose one. The text is extracted in your browser, and scanned pages are read with text recognition (English). Captions, figure mentions, citation numbers, page headers and the reference list are removed.</span>
+      <input type="file" id="pdf-input" accept="application/pdf,.pdf">
+    </div>
+    <p class="note" id="pdf-status" aria-live="polite"></p>`;
+  else if (t === "url") body = `
+    <form class="form" id="form-url">
+      <label class="field"><span>Article URL</span><input type="url" id="url-url" required placeholder="https://"></label>
+      <label class="field"><span>Title</span><input type="text" id="url-title"></label>
+      <label class="field"><span>Author</span><input type="text" id="url-author"></label>
+      <label class="field"><span>Article text (optional)</span><textarea id="url-text" placeholder="Paste the article text to analyze it"></textarea></label>
+      <p class="note">This page can’t fetch other websites, so the link is saved as a reference. Paste the text to analyze it.</p>
+      <div class="actions"><button type="submit" class="btn primary">Save article</button></div>
+    </form>`;
+  else body = `
+    <form class="form" id="form-text">
+      <label class="field"><span>Title</span><input type="text" id="txt-title" required></label>
+      <label class="field"><span>Author</span><input type="text" id="txt-author"></label>
+      <label class="field"><span>Text</span><textarea id="txt-text" required placeholder="Paste the article text"></textarea></label>
+      <div class="actions"><button type="submit" class="btn primary">Save article</button></div>
+    </form>`;
+  return `<div class="add">
+    <div class="tabs" role="tablist">${tab("pdf", "Upload PDF")}${tab("url", "Paste URL")}${tab("text", "Paste text")}</div>
+    ${body}
+  </div>`;
+}
+
+function collectHTML() {
+  return `
+    <div class="stage-head lbl"><span>Collect</span><span class="mute">${plural(state.ws.length, "article")} in library</span></div>
+    <h2>Add an article</h2>
+    <p class="note" style="margin-bottom:6px">Upload a PDF, save a link or paste text. To collect archive articles, add them from Browse. New articles appear in your library on the left.</p>
+    ${addHTML()}`;
+}
+
+function pickRows(list, withCheck) {
+  return `<ol class="lib-list">${list.map(a => {
+    const sel = state.compareSel.includes(a.id);
+    return `<li class="lib-row">
+      <button type="button" class="lib-open" data-action="${withCheck ? "toggle-compare" : "pick-for"}" data-id="${a.id}">
+        <span class="lib-num">${pad(wsIndex(a.id))}</span>
+        <span class="lib-title">${esc(title(a))}</span>
+      </button>
+      ${withCheck ? `<button type="button" class="check" data-action="toggle-compare" data-id="${a.id}" aria-pressed="${sel}" aria-label="Select ${esc(title(a))} for compare"><i></i></button>` : ""}
+    </li>`;
+  }).join("")}</ol>`;
+}
+function noTextHTML() {
+  return `<div class="empty-stage"><p class="note" style="font-size:13px">No articles with text yet. Add one to try it.</p>
+    <div class="actions"><button type="button" class="btn primary" data-action="tab" data-tab="collect">Add an article</button></div></div>`;
+}
+function pickHTML(kind) {
+  const label = { analyze: "Analyze", visualize: "Visualize", export: "Export" }[kind];
+  const heading = { analyze: "Choose an article to analyze", visualize: "Choose an article to visualize", export: "Choose an article to export as a poster" }[kind];
+  const list = state.ws.filter(hasText);
+  const pairOk = kind !== "analyze" && state.compareSel.length === 2 && state.compareSel.map(id => getArticle(resolveForCompare(id))).every(hasText);
+  return `
+    <div class="stage-head lbl"><span>${label}</span></div>
+    <h2>${heading}</h2>
+    ${pairOk ? `<div class="actions" style="margin-bottom:16px"><button type="button" class="btn" data-action="pick-pair">Use the two articles selected for compare →</button></div>` : ""}
+    ${list.length ? pickRows(list, false) : noTextHTML()}`;
+}
+function pickCompareHTML() {
+  const n = state.compareSel.length;
+  return `
+    <div class="stage-head lbl"><span>Compare</span><span class="tnum">${n} of 2 selected</span></div>
+    <h2>Choose two articles to compare</h2>
+    ${state.ws.length ? pickRows(state.ws, true) : noTextHTML()}
+    <div class="actions stage-actions"><button type="button" class="btn${n === 2 ? " primary" : ""}" data-action="compare-go" ${n === 2 ? "" : "disabled"}>Compare (${n})</button></div>`;
+}
+
+function stageHTML() {
+  const a = getArticle(state.activeId);
+  if (state.stage === "collect") return collectHTML();
+  if (state.stage === "pick") return pickHTML(state.pickFor);
+  if (state.stage === "pick-compare") return pickCompareHTML();
+  if (state.stage === "attach" && a) return attachHTML(a);
+  if (state.stage === "compare" && state.pair) return compareHTML();
+  if (state.stage === "analysis" && a && hasText(a)) return analysisHTML(a);
+  if ((state.stage === "article" || state.stage === "analysis") && a) return articleHTML(a);
+  return state.ws.length ? articleHTML(state.ws[0]) : collectHTML();
+}
+
+// "Applied Network Science, 2019" for archive articles; the site's name for pasted links.
+function sourceLabel(a) {
+  const i = a.origin ? getCurated(a.origin).info : {};
+  const label = [i.journal, i.year].filter(Boolean).join(", ");
+  if (label) return label;
+  try { return new URL(a.url).hostname.replace(/^www\./, ""); } catch { return "Original article"; }
+}
+function articleHTML(a) {
+  const n = wsIndex(a.id);
+  // Articles collected from the archive are read-only; only a person's own uploads can be edited.
+  const own = !a.origin;
+  const field = (k, label, ph) => own
+    ? (k === "desc"
+      ? `<textarea rows="2" data-edit="desc" data-id="${a.id}" placeholder="${ph}" aria-label="${label}">${esc(a.desc)}</textarea>`
+      : `<input type="text" data-edit="${k}" data-id="${a.id}" value="${esc(a[k])}" placeholder="${ph}" aria-label="${label}">`)
+    : esc(a[k]);
+  return `
+    <div class="stage-head lbl"><span>Article ${pad(n)} — ${esc(SOURCE_LABEL[a.source] || "Text")}</span><button type="button" class="link" data-action="ws-remove" data-id="${a.id}">Remove from library</button></div>
+    ${own
+      ? `<h2 class="edit-title" contenteditable="plaintext-only" spellcheck="false" data-edit-title="${a.id}" data-ph="Add a title" title="Click to rename" role="textbox" aria-label="Title">${esc(a.title)}</h2>`
+      : `<h2>${esc(title(a))}</h2>`}
+    <dl class="efields">
+      <dt>Author</dt><dd>${field("author", "Author", "Add an author")}</dd>
+      <dt>Description</dt><dd>${field("desc", "Description", "Add a short description")}</dd>
+      ${a.url ? `<dt>Source</dt><dd><a class="src-link" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(sourceLabel(a))} ↗</a></dd>` : ""}
+      ${a.origin ? `<dt>Category</dt><dd>${esc(`${pad(getCurated(a.origin).ci + 1)} ${CATEGORIES[getCurated(a.origin).ci].title}`)}</dd>` : ""}
+    </dl>
+    ${own ? `<div class="actions" style="margin-bottom:18px">${hasText(a)
+      ? `<button type="button" class="link" data-action="attach" data-id="${a.id}">Edit text</button>`
+      : `<button type="button" class="btn" data-action="attach" data-id="${a.id}">Add text to analyze</button>`}</div>` : ""}
+    ${hasText(a) ? `<div class="lens-bar" id="lens-bar"></div><div class="lens-body" id="lens"></div>` : ""}`;
+}
+
+function attachHTML(a) {
+  return `
+    <div class="stage-head lbl"><span>Add text — ${esc(title(a))}</span><button type="button" class="link" data-action="attach-cancel">Cancel</button></div>
+    <h2>Add the article text</h2>
+    <div class="form">
+      <div class="drop" id="drop">
+        <span class="lbl">Upload the PDF</span>
+        <input type="file" id="attach-pdf" accept="application/pdf,.pdf">
+      </div>
+      <p class="note" id="pdf-status" aria-live="polite"></p>
+      <form class="form" id="form-attach">
+        <label class="field"><span>Or paste the text</span><textarea id="attach-text" style="min-height:220px">${esc(a.text || "")}</textarea></label>
+        <div class="actions"><button type="submit" class="btn primary">Save text</button></div>
+      </form>
+    </div>`;
+}
+
+function analysisHTML(a) {
+  const an = analyze(a);
+  const n = wsIndex(a.id);
+  const topF = an.top.slice(0, 16);
+  const maxF = topF[0]?.count || 1;
+  const kws = an.keywords.slice(0, 18);
+  const maxK = kws[0]?.score || 1;
+  const rel = related(a);
+  const sel = state.compareSel.includes(a.id);
+  return `
+    <div class="stage-head lbl"><span>Analysis — Article ${pad(n)}</span><button type="button" class="link" data-action="ws-open" data-id="${a.id}">← Back to article</button></div>
+    <h2>${esc(title(a))}</h2>
+    <p class="summary lbl mute tnum">${plural(an.words, "word")} · ${plural(an.sentences, "sentence")} · ${plural(an.unique, "distinct term")} · ${an.avgSentence.toFixed(1)} words per sentence</p>
+
+    <section class="arow">
+      <div class="arow-h"><span class="lbl tnum">01</span><b>Word frequency</b><span class="note">Which words appear most often, after removing common words like “the” and “of”.</span></div>
+      <div class="bars">${topF.map(t => `<div class="bar-row"><button type="button" data-action="viz-word" data-id="${a.id}" data-term="${esc(t.term)}">${esc(t.term)}</button><span class="bar" style="width:${(t.count / maxF * 100).toFixed(1)}%"></span><span class="tnum">${t.count}</span></div>`).join("") || `<span class="note">Not enough text yet.</span>`}</div>
+    </section>
+
+    <section class="arow">
+      <div class="arow-h"><span class="lbl tnum">02</span><b>Keywords</b><span class="note">Main concepts, scored by frequency, how widely they spread through the text${corpus().n > 1 ? ", and how distinctive they are within your library" : ""}.</span></div>
+      <div class="kw-cloud">${kws.map(k => { const v = k.score / maxK; return `<button type="button" data-action="viz-word" data-id="${a.id}" data-term="${esc(k.term)}" style="font-size:${(13 + v * 26).toFixed(1)}px;font-weight:${Math.round(300 + v * 500)}">${esc(k.term)}</button>`; }).join("")}</div>
+    </section>
+
+    <section class="arow">
+      <div class="arow-h"><span class="lbl tnum">03</span><b>Phrase patterns</b><span class="note">Word combinations that recur at least twice.</span></div>
+      ${an.phrases.length ? `<div class="plist">${an.phrases.slice(0, 12).map(p => `<span>${esc(p.term)}</span><span class="tnum">${p.count}×</span>`).join("")}</div>` : `<span class="note">No phrase repeats yet. Longer texts usually show more patterns.</span>`}
+    </section>
+
+    <section class="arow">
+      <div class="arow-h"><span class="lbl tnum">04</span><b>Related articles</b><span class="note">Articles in your library that use similar vocabulary.</span></div>
+      <div>${rel.length ? rel.map(r => `<div class="rel"><button type="button" data-action="analyze" data-id="${r.a.id}">${pad(wsIndex(r.a.id))} ${esc(title(r.a))}</button><span class="tnum">${Math.round(r.sim * 100)}%</span><span class="lbl mute">Shared: ${r.shared.map(esc).join(" · ")}</span></div>`).join("")
+        : `<span class="note">Add more articles with text to find related ones.</span>`}</div>
+    </section>
+
+    <div class="actions stage-actions">
+      <button type="button" class="btn primary" data-action="viz-single" data-id="${a.id}">Generate visualization →</button>
+      <button type="button" class="btn cmp" data-action="toggle-compare" data-id="${a.id}" aria-pressed="${sel}">${sel ? "Selected for compare" : "Select for compare"}</button>
+    </div>`;
+}
+
+function compareHTML() {
+  const [A, B] = state.pair.map(getArticle);
+  if (!A || !B) return collectHTML();
+  const head = `
+    <div class="stage-head lbl"><span>Comparison</span><button type="button" class="link" data-action="compare-close">Close</button></div>
+    <div class="pair-head">
+      ${[A, B].map((x, i) => `<div><span class="lbl">${i ? "B" : "A"}${x.curated ? "" : ` — Article ${pad(wsIndex(x.id))}`}</span><h2 class="pair" style="margin:0">${esc(title(x))}</h2>${archiveRef(x) ? `<span class="lbl mute">${esc(archiveRef(x))}</span>` : ""}</div>`).join("")}
+    </div>`;
+  const missing = [A, B].filter(x => !hasText(x));
+  if (missing.length) {
+    return head + missing.map(x => `<div class="missing"><span><b>${x === A ? "A" : "B"}</b> has no text yet, so it can’t be compared.</span>
+      <button type="button" class="btn primary" data-action="${x.curated ? "collect-attach" : "attach"}" data-id="${x.id}" data-return="compare">${x.curated ? "Add to workspace and add text" : "Add text"}</button></div>`).join("")
+      + `<p class="note" style="margin-top:12px">Upload the PDF or paste the text for each article, then the comparison runs automatically.</p>`;
+  }
+  const d = compareData(A, B);
+  const maxR = Math.max(...d.unionTop.map(t => Math.max(t.ra, t.rb)), 1);
+  const ph = list => list.length ? list.map(p => `<div>${esc(p.term || p)}</div>`).join("") : `<span class="note">None</span>`;
+  return head + `
+    <section class="arow">
+      <div class="arow-h"><span class="lbl tnum">01</span><b>Overview</b><span class="note">Length, sentence rhythm and vocabulary range.</span></div>
+      <div>
+        <div class="metric lbl mute"><span></span><span>A</span><span>B</span></div>
+        <div class="metric tnum"><span>Words</span><span>${fmt(d.a.words)}</span><span>${fmt(d.b.words)}</span></div>
+        <div class="metric tnum"><span>Distinct terms</span><span>${fmt(d.a.unique)}</span><span>${fmt(d.b.unique)}</span></div>
+        <div class="metric tnum"><span>Words per sentence</span><span>${d.a.avgSentence.toFixed(1)}</span><span>${d.b.avgSentence.toFixed(1)}</span></div>
+        <div class="metric tnum"><span>Vocabulary range</span><span>${Math.round(d.a.diversity * 100)}%</span><span>${Math.round(d.b.diversity * 100)}%</span></div>
+      </div>
+    </section>
+
+    <section class="arow">
+      <div class="arow-h"><span class="lbl tnum">02</span><b>Shared and unique keywords</b><span class="note">Main concepts found in both texts, and those found in only one.</span></div>
+      <div class="ab3">
+        <div><span class="lbl mute">Only in A</span><div class="terms">${d.onlyA.map(esc).join("<span class=mute>·</span>") || `<span class="note">None</span>`}</div></div>
+        <div><span class="lbl">Shared</span><div class="terms big">${d.shared.map(esc).join(" ") || `<span class="note">None</span>`}</div></div>
+        <div><span class="lbl mute">Only in B</span><div class="terms">${d.onlyB.map(esc).join("<span class=mute>·</span>") || `<span class="note">None</span>`}</div></div>
+      </div>
+    </section>
+
+    <section class="arow">
+      <div class="arow-h"><span class="lbl tnum">03</span><b>Word frequency</b><span class="note">Uses per 1,000 words, so texts of different lengths compare fairly. A in black, B in gray.</span></div>
+      <div class="diverge">${d.unionTop.map(t => `<div class="dv-row tnum"><span>${t.ra.toFixed(1)}</span><span class="dv-a"><i style="width:${(t.ra / maxR * 100).toFixed(1)}%"></i></span><span class="term">${esc(t.term)}</span><span class="dv-b"><i style="width:${(t.rb / maxR * 100).toFixed(1)}%"></i></span><span>${t.rb.toFixed(1)}</span></div>`).join("")}</div>
+    </section>
+
+    <section class="arow">
+      <div class="arow-h"><span class="lbl tnum">04</span><b>Recurring phrases</b><span class="note">Phrases that appear in both texts, and repeated phrases unique to each.</span></div>
+      <div class="ab3">
+        <div><span class="lbl mute">Only in A</span><div class="kwic" style="margin-top:6px">${ph(d.phA)}</div></div>
+        <div><span class="lbl">In both</span><div class="kwic" style="margin-top:6px;font-weight:700">${ph(d.sharedPh)}</div></div>
+        <div><span class="lbl mute">Only in B</span><div class="kwic" style="margin-top:6px">${ph(d.phB)}</div></div>
+      </div>
+    </section>
+
+    <section class="arow">
+      <div class="arow-h"><span class="lbl tnum">05</span><b>Approach</b><span class="note">Terms each text uses far more often than the other, a sign of where its attention goes.</span></div>
+      <div class="ab">
+        <div><span class="lbl mute">A leans on</span><div class="terms big">${d.leanA.map(esc).join(" ") || `<span class="note">No strong lean</span>`}</div></div>
+        <div><span class="lbl mute">B leans on</span><div class="terms big" style="color:var(--ph)">${d.leanB.map(esc).join(" ") || `<span class="note">No strong lean</span>`}</div></div>
+      </div>
+    </section>
+
+    <section class="arow">
+      <div class="arow-h"><span class="lbl tnum">06</span><b>Relationship</b><span class="note">How closely the two vocabularies overlap, and the terms that bridge them.</span></div>
+      <div class="ab">
+        <div><span class="big-stat">${Math.round(d.sim * 100)}%</span><p class="note">Vocabulary similarity (weighted by frequency). ${Math.round(d.jacc * 100)}% of all distinct terms appear in both; ${fmt(d.interCount)} shared terms.</p></div>
+        <div><span class="lbl mute">Bridging terms</span><div class="terms big">${d.bridges.map(esc).join(" ") || `<span class="note">None</span>`}</div></div>
+      </div>
+    </section>
+
+    <div class="actions stage-actions">
+      <button type="button" class="btn primary" data-action="viz-pair">Generate combined visualization →</button>
+    </div>`;
+}
+
+/* ---------- Visualization ---------- */
+const STRETCH = [
+  { pct: 62.5, kw: "extra-condensed", label: "Narrowest" },
+  { pct: 75, kw: "condensed", label: "Condensed" },
+  { pct: 87.5, kw: "semi-condensed", label: "Semi-cond." },
+  { pct: 100, kw: "normal", label: "Normal" },
+  { pct: 112.5, kw: "semi-expanded", label: "Semi-exp." },
+  { pct: 125, kw: "expanded", label: "Expanded" },
+];
+const MODES = { frequency: "Word frequency", keywords: "Keywords", phrases: "Phrase patterns" };
+const LAYOUTS = { grid: "Grid", flow: "Flow", field: "Field", index: "Index", split: "Split" };
+const W = 1000, H = 1250, X0 = 64, X1 = 936, Y0 = 210, Y1 = 1140;
+const INK = "#111111", GRAY = "#555555", GUIDE = "#dcdcdc";
+const mctx = document.createElement("canvas").getContext("2d");
+const POSTER_FONT = 'Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif';
+
+function fontFor(ctx, it) {
+  ctx.font = `${it.weight} ${STRETCH[it.stretch].kw} ${it.size}px ${POSTER_FONT}`;
+  try { ctx.fontStretch = STRETCH[it.stretch].kw; } catch {}
+  if ("letterSpacing" in ctx) ctx.letterSpacing = `${it.track}px`;
+}
+function measure(it) { fontFor(mctx, it); return mctx.measureText(it.text).width; }
+
+function vizSourceArticles() {
+  const s = state.viz.source;
+  if (!s) return [];
+  return (s.type === "single" ? [s.id] : [s.a, s.b]).map(getArticle).filter(Boolean);
+}
+
+function termList(an, mode) {
+  if (mode === "frequency") return an.top.map(t => ({ term: t.term, val: t.count }));
+  if (mode === "keywords") return an.keywords.map(k => ({ term: k.term, val: k.score }));
+  return an.phrases.map(p => ({ term: p.term, val: p.count }));
+}
+function vizTerms() {
+  const v = state.viz, arts = vizSourceArticles();
+  if (!arts.length) return [];
+  if (arts.length === 1) {
+    const list = termList(analyze(arts[0]), v.mode).slice(0, v.terms);
+    const max = Math.max(...list.map(x => x.val), 1);
+    return list.map(x => ({ term: x.term, v: x.val / max, group: null }));
+  }
+  const [A, B] = arts, la = termList(analyze(A), v.mode), lb = termList(analyze(B), v.mode);
+  const wa = analyze(A).words, wb = analyze(B).words;
+  const norm = (list, words) => { const m = new Map(); const max = Math.max(...list.map(x => x.val), 1); list.forEach(x => m.set(x.term, v.mode === "keywords" ? x.val / max : x.val / words * 1000)); return m; };
+  const ma = norm(la.slice(0, 120), wa), mb = norm(lb.slice(0, 120), wb);
+  const lowA = A.text.toLowerCase().replace(/\s+/g, " "), lowB = B.text.toLowerCase().replace(/\s+/g, " ");
+  const inText = (low, t) => v.mode === "phrases" ? low.includes(t) : (v.mode === "frequency" ? null : null);
+  const fa = analyze(A).freq, fb = analyze(B).freq;
+  const terms = [...new Set([...ma.keys(), ...mb.keys()])].map(t => {
+    const inA = v.mode === "phrases" ? lowA.includes(t) : fa.has(t);
+    const inB = v.mode === "phrases" ? lowB.includes(t) : fb.has(t);
+    return { term: t, val: Math.max(ma.get(t) || 0, mb.get(t) || 0) + (inA && inB ? 0.0001 : 0), group: inA && inB ? "shared" : inA ? "a" : "b" };
+  }).sort((x, y) => y.val - x.val).slice(0, v.terms);
+  void inText;
+  const max = Math.max(...terms.map(x => x.val), 1e-9);
+  return terms.map(x => ({ ...x, v: x.val / max }));
+}
+
+function styleFor(val) {
+  const v = state.viz;
+  const size = 13 + Math.pow(val, 1.15) * (8 + v.contrast * 13);
+  const lo = Math.max(100, 400 - v.weight * 3), hi = Math.min(900, 400 + v.weight * 5);
+  return { size, weight: Math.round((lo + (hi - lo) * val) / 10) * 10, stretch: v.width, track: v.tracking / 100 * size };
+}
+function makeItem(t, overrides = {}) {
+  const v = state.viz;
+  const st = styleFor(t.v);
+  return { key: t.term, text: v.upper ? t.term.toUpperCase() : t.term, group: t.group, v: t.v, ...st, ...overrides };
+}
+function fitWidth(it, maxW) {
+  let w = measure(it);
+  if (w > maxW) { const k = maxW / w; it.size *= k; it.track *= k; w = maxW; }
+  it.w = w;
+  return it;
+}
+
+function layoutGrid(terms) {
+  const v = state.viz, cols = 4, gut = 20, colW = (X1 - X0 - gut * (cols - 1)) / cols;
+  const items = [], rules = [];
+  let y = Y0;
+  for (let i = 0; i < terms.length; i += cols) {
+    const row = terms.slice(i, i + cols).map(t => fitWidth(makeItem(t), colW));
+    const rh = Math.max(...row.map(r => r.size));
+    const base = y + rh * 0.78;
+    if (base + rh * 0.22 > Y1) break;
+    row.forEach((it, j) => { it.x = X0 + j * (colW + gut); it.y = base; items.push(it); });
+    y = base + rh * 0.22 + 10 * v.spacing;
+    rules.push({ x1: X0, x2: X1, y1: y - 5 * v.spacing, y2: y - 5 * v.spacing });
+    y += 4 * v.spacing;
+  }
+  const guides = [];
+  for (let j = 0; j <= cols; j++) { const x = X0 + j * (colW + gut) - (j ? gut / 2 : 0); guides.push({ x1: Math.min(x, X1), x2: Math.min(x, X1), y1: Y0 - 20, y2: Y1 }); }
+  return { items, rules, guides };
+}
+function layoutFlow(terms) {
+  const v = state.viz;
+  for (let scale = 1, tries = 0; tries < 10; tries++, scale *= 0.88) {
+    const items = [];
+    let line = [], x = X0, y = Y0, ok = true;
+    const flush = () => {
+      if (!line.length) return;
+      const asc = Math.max(...line.map(l => l.size)) * 0.78;
+      const base = y + asc;
+      line.forEach(l => { l.y = base; items.push(l); });
+      y = base + Math.max(...line.map(l => l.size)) * (0.22 + (v.spacing - 1) * 0.6);
+      line = []; x = X0;
+    };
+    for (const t of terms) {
+      const it = makeItem(t);
+      it.size *= scale; it.track *= scale;
+      fitWidth(it, X1 - X0);
+      const gap = it.size * 0.32 * v.spacing;
+      if (x + it.w > X1 && line.length) flush();
+      it.x = x; line.push(it); x += it.w + gap;
+    }
+    flush();
+    if (y <= Y1) return { items, rules: [], guides: [{ x1: X0, x2: X0, y1: Y0 - 20, y2: Y1 }, { x1: X1, x2: X1, y1: Y0 - 20, y2: Y1 }] };
+    void ok;
+  }
+  return { items: [], rules: [], guides: [] };
+}
+function layoutField(terms) {
+  const v = state.viz;
+  let best = null;
+  for (let scale = 1, tries = 0; tries < 6; tries++, scale *= 0.86) {
+    const boxes = [], items = [];
+    let skipped = 0;
+    const cx = (X0 + X1) / 2, cy = (Y0 + Y1) / 2, padB = 4 * v.spacing;
+    for (const t of terms) {
+      const it = makeItem(t);
+      it.size *= scale; it.track *= scale;
+      fitWidth(it, X1 - X0);
+      const bw = it.w, bh = it.size * 0.95;
+      let placed = false;
+      for (let k = 0; k < 2600; k++) {
+        const ang = k * 0.21, r = 1.6 * ang;
+        const x = cx + r * Math.cos(ang) * 1.15 - bw / 2, top = cy + r * Math.sin(ang) - bh / 2;
+        if (x < X0 || x + bw > X1 || top < Y0 || top + bh > Y1) continue;
+        if (boxes.some(b => x < b.x + b.w + padB && x + bw + padB > b.x && top < b.y + b.h + padB && top + bh + padB > b.y)) continue;
+        boxes.push({ x, y: top, w: bw, h: bh });
+        it.x = x; it.y = top + it.size * 0.76; items.push(it); placed = true; break;
+      }
+      if (!placed) skipped++;
+    }
+    best = { items, rules: [], guides: [{ x1: (X0 + X1) / 2, x2: (X0 + X1) / 2, y1: Y0 - 20, y2: Y1 }, { x1: X0, x2: X1, y1: (Y0 + Y1) / 2, y2: (Y0 + Y1) / 2 }] };
+    if (skipped <= terms.length * 0.05) break;
+  }
+  return best;
+}
+function layoutIndex(terms) {
+  const v = state.viz, items = [], rules = [];
+  let y = Y0, rank = 0;
+  for (const t of terms) {
+    rank++;
+    const it = makeItem(t);
+    it.size = Math.min(it.size, 96);
+    it.track = v.tracking / 100 * it.size;
+    fitWidth(it, X1 - X0 - 150);
+    const base = y + it.size * 0.78;
+    if (base + it.size * 0.22 > Y1) break;
+    it.x = X0 + 56; it.y = base; items.push(it);
+    items.push(meta(pad(rank), X0, base, 13, 400));
+    items.push(meta(t.group ? { a: "A", b: "B", shared: "A+B" }[t.group] : `${Math.round(t.v * 100)}`, X1, base, 13, 400, "end"));
+    y = base + it.size * 0.22 + 6 * v.spacing;
+    rules.push({ x1: X0, x2: X1, y1: y - 3 * v.spacing, y2: y - 3 * v.spacing });
+  }
+  return { items, rules, guides: [{ x1: X0 + 46, x2: X0 + 46, y1: Y0 - 20, y2: Y1 }] };
+}
+function layoutSplit(terms) {
+  const v = state.viz, gut = 24, colW = (X1 - X0 - gut * 2) / 3, items = [], rules = [];
+  const cols = [["a", "Only in A"], ["shared", "In both"], ["b", "Only in B"]];
+  cols.forEach(([g, label], ci) => {
+    const x = X0 + ci * (colW + gut);
+    items.push(meta(label.toUpperCase(), x, Y0 - 4, 13, 600));
+    let y = Y0 + 12;
+    terms.filter(t => t.group === g).forEach(t => {
+      const it = fitWidth(makeItem(t), colW);
+      const base = y + it.size * 0.78;
+      if (base + it.size * 0.22 > Y1) return;
+      it.x = x; it.y = base; items.push(it);
+      y = base + it.size * 0.22 + 6 * v.spacing;
+    });
+  });
+  const guides = [1, 2].map(i => { const x = X0 + i * (colW + gut) - gut / 2; return { x1: x, x2: x, y1: Y0 - 20, y2: Y1 }; });
+  rules.push({ x1: X0, x2: X1, y1: Y0 + 4, y2: Y0 + 4 });
+  return { items, rules, guides };
+}
+function meta(text, x, y, size, weight, anchor = "start") {
+  return { meta: true, text, x, y, size, weight, stretch: 3, track: size * 0.04, anchor };
+}
+
+function posterLayout() {
+  const v = state.viz, arts = vizSourceArticles();
+  const terms = vizTerms();
+  const layout = { grid: layoutGrid, flow: layoutFlow, field: layoutField, index: layoutIndex, split: layoutSplit }[v.layout === "split" && arts.length < 2 ? "grid" : v.layout](terms);
+  const head = [];
+  head.push(meta("RESEARCH ARCHIVE", X0, 92, 24, 800));
+  head.push(meta(MODES[v.mode].toUpperCase(), X1, 92, 13, 500, "end"));
+  const titles = arts.map((a, i) => (arts.length > 1 ? (i ? "B  " : "A  ") : "") + title(a));
+  titles.forEach((t, i) => head.push(meta(t.length > 72 ? t.slice(0, 70) + "…" : t, X0, 124 + i * 20, 15, 400)));
+  const words = arts.reduce((s, a) => s + analyze(a).words, 0);
+  head.push(meta(`TERMS ${pad(layout.items.filter(i => !i.meta).length)}`, X0, 1196, 13, 500));
+  head.push(meta(`WORDS ${fmt(words)}`, X0 + 250, 1196, 13, 500));
+  head.push(meta(`${LAYOUTS[v.layout === "split" && arts.length < 2 ? "grid" : v.layout].toUpperCase()} / ${STRETCH[v.width].label.toUpperCase()}`, X0 + 500, 1196, 13, 500));
+  head.push(meta(new Date().getFullYear().toString(), X1, 1196, 13, 500, "end"));
+  const frame = [{ x1: X0, x2: X1, y1: 168, y2: 168, strong: true }, { x1: X0, x2: X1, y1: 1166, y2: 1166, strong: true }];
+  return { ...layout, head, frame };
+}
+
+function focusSets() {
+  const v = state.viz;
+  if (!v.selected) return null;
+  const rel = new Set(cooccur(vizSourceArticles().map(analyze), v.selected));
+  return { sel: v.selected, rel };
+}
+function itemOpacity(it, f) {
+  if (!f || it.meta) return 1;
+  if (it.key === f.sel) return 1;
+  const parts = it.key.split(" ");
+  if (parts.some(p => f.rel.has(p) || f.sel.split(" ").includes(p))) return 0.85;
+  return 0.12;
+}
+function itemPaint(it) {
+  if (it.meta || !it.group || it.group === "shared") return { fill: INK };
+  if (it.group === "a") return { fill: GRAY };
+  return { stroke: INK };
+}
+
+function posterSVG(L, forExport) {
+  const v = state.viz, f = focusSets();
+  const line = (r, c, w) => `<line x1="${r.x1.toFixed(1)}" y1="${r.y1.toFixed(1)}" x2="${r.x2.toFixed(1)}" y2="${r.y2.toFixed(1)}" stroke="${c}" stroke-width="${w}"/>`;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${forExport ? W : "100%"}" height="${forExport ? H : "100%"}" role="img" aria-label="Typographic visualization">`;
+  if (forExport) s += `<style>@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap');</style>`;
+  s += `<rect width="${W}" height="${H}" fill="#ffffff" data-bg="1"/>`;
+  if (v.guides) s += L.guides.map(g => line(g, GUIDE, 1)).join("") + L.rules.map(r => line(r, GUIDE, 1)).join("");
+  s += L.frame.map(r => line(r, INK, 1.5)).join("");
+  const text = it => {
+    const p = itemPaint(it), op = itemOpacity(it, f);
+    const paint = p.stroke ? `fill="none" stroke="${p.stroke}" stroke-width="${Math.max(0.8, it.size / 60).toFixed(2)}"` : `fill="${p.fill}"`;
+    const cls = it.meta ? "" : ` class="t" data-term="${esc(it.key)}" tabindex="0" role="button" aria-label="${esc(it.key)}"`;
+    const ul = !it.meta && f && it.key === f.sel ? line({ x1: it.x, x2: it.x + (it.w || 0), y1: it.y + it.size * 0.12, y2: it.y + it.size * 0.12 }, INK, Math.max(1.5, it.size / 30)) : "";
+    return `<text x="${it.x.toFixed(1)}" y="${it.y.toFixed(1)}" font-family='${POSTER_FONT}' font-size="${it.size.toFixed(1)}" font-weight="${it.weight}" font-stretch="${STRETCH[it.stretch].pct}%" style="font-stretch:${STRETCH[it.stretch].pct}%;letter-spacing:${it.track.toFixed(2)}px" text-anchor="${it.anchor === "end" ? "end" : "start"}" ${paint} opacity="${op}"${cls}>${esc(it.text)}</text>${ul}`;
+  };
+  s += L.items.map(text).join("") + L.head.map(text).join("");
+  return s + "</svg>";
+}
+
+function drawCanvas(L, scale) {
+  const c = document.createElement("canvas");
+  c.width = W * scale; c.height = H * scale;
+  const ctx = c.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  const v = state.viz, f = focusSets();
+  const line = (r, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(r.x1, r.y1); ctx.lineTo(r.x2, r.y2); ctx.stroke(); };
+  if (v.guides) { L.guides.forEach(g => line(g, GUIDE, 1)); L.rules.forEach(r => line(r, GUIDE, 1)); }
+  L.frame.forEach(r => line(r, INK, 1.5));
+  ctx.textBaseline = "alphabetic";
+  [...L.items, ...L.head].forEach(it => {
+    fontFor(ctx, it);
+    ctx.textAlign = it.anchor === "end" ? "right" : "left";
+    ctx.globalAlpha = itemOpacity(it, f);
+    const p = itemPaint(it);
+    if (p.stroke) { ctx.strokeStyle = p.stroke; ctx.lineWidth = Math.max(0.8, it.size / 60); ctx.strokeText(it.text, it.x, it.y); }
+    else { ctx.fillStyle = p.fill; ctx.fillText(it.text, it.x, it.y); }
+    ctx.globalAlpha = 1;
+    if (!it.meta && f && it.key === f.sel) line({ x1: it.x, x2: it.x + (it.w || 0), y1: it.y + it.size * 0.12, y2: it.y + it.size * 0.12 }, INK, Math.max(1.5, it.size / 30));
+  });
+  return c;
+}
+
+let lastLayout = null;
+function drawPoster() {
+  const box = $("#poster");
+  if (!box) return;
+  lastLayout = posterLayout();
+  box.innerHTML = posterSVG(lastLayout, false);
+  $$("#ctrl output[data-for]").forEach(o => { o.textContent = outputText(o.dataset.for); });
+}
+function outputText(k) {
+  const v = state.viz;
+  if (k === "width") return STRETCH[v.width].label;
+  if (k === "spacing") return v.spacing.toFixed(2);
+  return String(v[k]);
+}
+
+function renderViz(body) {
+  const v = state.viz, arts = vizSourceArticles();
+  if (!arts.length || arts.some(a => !hasText(a))) { state.stage = "empty"; renderWorkspace(); return; }
+  const pair = arts.length === 2;
+  if (!pair && v.layout === "split") v.layout = "grid";
+  const seg = (key, opts) => `<div class="seg">${Object.entries(opts).map(([k, l]) => `<button type="button" data-action="viz-set" data-key="${key}" data-val="${k}" aria-pressed="${String(v[key]) === k}">${l}</button>`).join("")}</div>`;
+  const slider = (key, label, min, max, step) => `<label class="ctrl-row"><span class="lbl mute">${label}</span><input type="range" id="r-${key}" data-viz="${key}" min="${min}" max="${max}" step="${step}" value="${v[key]}"><output data-for="${key}">${outputText(key)}</output></label>`;
+  const layouts = pair ? LAYOUTS : Object.fromEntries(Object.entries(LAYOUTS).filter(([k]) => k !== "split"));
+  // The Export tab opens the same poster with the export options at the top of the panel.
+  const exportFirst = state.vizTab === "export";
+  const exportSec = `
+      <div class="ctrl-sec">
+        <span class="lbl ${exportFirst ? "" : "mute"}">Export</span>
+        <div class="actions"><button type="button" class="btn primary" data-action="export-png">Export poster (PNG)</button><button type="button" class="btn" data-action="export-svg">SVG</button></div>
+        <p class="note" id="export-note">PNG at 2000 × 2500 px. SVG keeps the text editable.</p>
+      </div>`;
+  body.innerHTML = `
+    <div class="ctrl" id="ctrl">
+      <div class="ctrl-sec">
+        <div class="stage-head lbl" style="margin:0;padding-bottom:6px"><span>Visualization</span><button type="button" class="link" data-action="viz-back">← Back to ${pair ? "comparison" : "analysis"}</button></div>
+        ${arts.map((a, i) => `<p style="font-weight:700;text-transform:uppercase;letter-spacing:.02em">${pair ? (i ? "B " : "A ") : ""}${esc(title(a))}</p>`).join("")}
+      </div>
+      ${exportFirst ? exportSec : ""}
+      <div class="ctrl-sec"><span class="lbl mute">Data</span>${seg("mode", { frequency: "Frequency", keywords: "Keywords", phrases: "Phrases" })}</div>
+      <div class="ctrl-sec"><span class="lbl mute">Layout</span>${seg("layout", layouts)}</div>
+      <div class="ctrl-sec">
+        ${slider("terms", "Terms", 8, 60, 1)}
+        ${slider("contrast", "Size contrast", 1, 10, 1)}
+        ${slider("weight", "Weight range", 0, 100, 5)}
+        ${slider("width", "Width", 0, 5, 1)}
+        ${slider("tracking", "Tracking", -8, 24, 1)}
+        ${slider("spacing", "Spacing", 0.6, 2.4, 0.05)}
+      </div>
+      <div class="ctrl-sec">
+        <div class="ctrl-row"><span class="lbl mute">Case</span>${seg("upper", { true: "Upper", false: "As written" })}<span></span></div>
+        <div class="ctrl-row"><span class="lbl mute">Grid lines</span>${seg("guides", { true: "On", false: "Off" })}<span></span></div>
+      </div>
+      ${pair ? `<div class="ctrl-sec"><span class="lbl mute">Key</span><div class="legend">
+        <span><b style="color:${INK}">Aa</b>In both articles</span>
+        <span><b style="color:${GRAY}">Aa</b>Only in A</span>
+        <span><b style="color:transparent;-webkit-text-stroke:1px ${INK}">Aa</b>Only in B</span></div></div>` : ""}
+      <div class="ctrl-sec" id="sel-box"></div>
+      ${exportFirst ? "" : exportSec}
+    </div>
+    <div class="poster-wrap">
+      <div class="poster" id="poster"></div>
+      <p class="lbl mute">Select a word on the poster to see where it appears and which words travel with it.</p>
+    </div>`;
+  drawPoster();
+  renderSelection();
+}
+
+function renderSelection() {
+  const box = $("#sel-box");
+  if (!box) return;
+  const v = state.viz, arts = vizSourceArticles();
+  if (!v.selected) { box.innerHTML = `<span class="lbl mute">Selected word</span><p class="note">None. Select a word on the poster.</p>`; return; }
+  const rel = cooccur(arts.map(analyze), v.selected);
+  const counts = arts.map((a, i) => `${arts.length > 1 ? (i ? "B " : "A ") : ""}${countIn(a, v.selected)}×`).join(" · ");
+  const ctx = arts.flatMap((a, i) => kwic(a, v.selected, arts.length > 1 ? 2 : 4).map(k => `<p>${arts.length > 1 ? `<span class="lbl mute">${i ? "B" : "A"} </span>` : ""}${k}</p>`)).join("");
+  box.innerHTML = `
+    <div class="stage-head lbl" style="margin:0;padding-bottom:4px;border-bottom:0"><span class="mute">Selected word</span><button type="button" class="link" data-action="viz-clear">Clear</button></div>
+    <span class="sel-word">${esc(v.selected)}</span>
+    <span class="lbl tnum">${counts}</span>
+    <span class="lbl mute">Appears near</span>
+    <div class="rel-words">${rel.map(w => `<button type="button" data-action="viz-pick" data-term="${esc(w)}">${esc(w)}</button>`).join("") || `<span class="note">No close neighbors</span>`}</div>
+    <span class="lbl mute">In context</span>
+    <div class="kwic">${ctx || `<p class="note">No exact matches</p>`}</div>`;
+}
+
+// Paper for the PDF exports, in inches. Compare as text prints on US Letter; the visuals (word frequency and
+// compare visual 1–3) as a 24 × 36 in portrait poster. w and h are the printable area in CSS pixels (96 per inch).
+const PDF_PAGE = {
+  letter: { size: "letter", margin: 0.5, w: (8.5 - 1) * 96, h: (11 - 1) * 96 },
+  poster: { size: "24in 36in", margin: 0.5, w: (24 - 1) * 96, h: (36 - 1) * 96 },
+};
+// Fit a visual to the poster page. Visual 1's rows share the height. The others get the largest zoom whose
+// height still fits, laying out wider as they shrink (wider cells in visual 2, longer lines in the word clouds)
+// and larger when there is room. It always stays on one page. It is then marked to fill: when printed, the page is exactly one page tall and the visual
+// stretches to its foot (rows, lines and cells spread out), so the bottom margin always matches the top one,
+// whatever small differences the printer's layout brings.
+function fitPdfVisual(d) {
+  const P = PDF_PAGE.poster;
+  const fit = d.querySelector(".pdf-fit"), end = d.querySelector(".pdf-end");
+  const used = () => end.offsetTop - fit.offsetTop;
+  const room = () => (P.h - fit.offsetTop) * 0.96; // a little short; the print layout stretches it to the foot
+  const height = z => { fit.style.zoom = z; fit.style.width = P.w / z + "px"; return used(); };
+  // Visual 1 keeps the poster's ×3 scale; its rows share the height (labels go on one line when short).
+  const rows = [...d.querySelectorAll(".vrow")];
+  if (rows.length) {
+    height(3);
+    const other = used() / 3 - rows.reduce((h, r) => h + r.offsetHeight, 0);
+    // Rows too short at full scale shrink the whole chart instead, so it still fits one page.
+    const each = (room() / 3 - other) / rows.length;
+    if (each >= 13) {
+      rows.forEach(r => { r.style.height = each + "px"; if (each < 30) r.classList.add("one-line"); });
+      d.body.classList.add("fill");
+      return;
+    }
+    rows.forEach(r => { r.style.height = "13px"; r.classList.add("one-line"); });
+  }
+  let lo = 0.05, hi = 20;
+  for (let i = 0; i < 24; i++) { const z = (lo + hi) / 2; if (height(z) <= room()) lo = z; else hi = z; }
+  height(lo);
+  d.body.classList.add("fill");
+}
+
+// Export as PDF: the open lens (word frequency, or any compare view) goes into a print-only page with the
+// site's own styles, and the browser's print dialog saves it as a PDF. Controls are left out, and the compare
+// columns run at full length instead of scrolling.
+function exportLensPdf() {
+  const a = lensArticle(), box = $("#lens", lensRoot());
+  if (!a || !box) return;
+  const doc = box.cloneNode(true);
+  doc.querySelectorAll("[data-action='lens-pdf'], .seg, select, [data-action='lens-cmp-view']").forEach(el => el.remove());
+  doc.querySelectorAll(".lens-sec").forEach(el => { if (!el.textContent.trim() || el.querySelector(".lens-pick")) el.remove(); });
+  if (lens.tab === "frequency") doc.querySelectorAll(".wflow ~ .note, .wflow ~ .lens-sec").forEach(el => el.remove());
+  // The visuals' hover hints mean nothing on paper, and a hovered or pinned word shouldn't dim the rest.
+  doc.querySelectorAll(".note").forEach(el => {
+    el.textContent = el.textContent.replace(/\s*(Hover|Click)[^.]*\./g, "").trim();
+    if (!el.textContent) el.remove();
+  });
+  doc.querySelectorAll(".hovering, .pinned, .hot").forEach(el => el.classList.remove("hovering", "pinned", "hot"));
+  const view = lens.tab === "compare" ? { text: "text", visual: "visual-1", visual2: "visual-2", visual3: "visual-3" }[lens.cmpView] : "";
+  const B = lens.tab === "compare" ? getArticle(lens.cmp) : null;
+  const heading = lens.tab === "compare" ? `${title(a)} — compared with ${B ? title(B) : ""}` : `${title(a)} — word frequency`;
+  const key = $(".lens-key", lensRoot());
+  // Compare as visual 1–3 and word frequency: the title, the color key and the visual only, scaled to fill
+  // one A4 page (two at most). A compare visual names both articles, one at each side; visual 1's own title
+  // row would repeat them.
+  const visual = lens.tab === "frequency" || (lens.tab === "compare" && view !== "text");
+  if (visual) doc.querySelectorAll(".lens-sec, .note, .vhead").forEach(el => el.remove());
+  const keyHTML = key ? `<div class="lens-key">${key.innerHTML}</div>` : "";
+  const head = visual ? `<div class="pdf-head"><div class="pdf-titles"><h1>${esc(title(a))}</h1>${B ? `<h1>${esc(title(B))}</h1>` : ""}</div>${keyHTML}</div>`
+    : `<div class="pdf-head"><span class="lbl mute">Research Archive${archiveRef(a) ? " · " + esc(archiveRef(a)) : ""}</span><h1>${esc(heading)}</h1>${key ? `<div class="lens-key">${key.innerHTML}</div>` : ""}</div>`;
+  const name = (lens.tab === "compare" ? `compare-${view}` : "word-frequency") + "-" + title(a).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 40);
+  const page = visual ? PDF_PAGE.poster : PDF_PAGE.letter;
+  const styles = $$("style, link[rel='stylesheet']").map(el => el.outerHTML).join("");
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(name)}</title>${styles}
+    <style>
+      @page { size: ${page.size}; margin: ${page.margin}in; }
+      @media print {
+        /* Exactly the page's printable height (a few pixels under, so rounding can’t spill a second page); 100vh is not
+           reliable here, as some browsers count the margins in it. */
+        body.fill { height: ${PDF_PAGE.poster.h - 8}px; display: flex; flex-direction: column; overflow: hidden; }
+        /* The page clips too: otherwise body's overflow passes up to the page, and a few pixels spilling below
+           the foot print as a blank second page. */
+        html:has(> body.fill) { height: ${PDF_PAGE.poster.h - 8}px; overflow: hidden; }
+        body.fill .pdf-head, body.fill .pdf-end { flex: none; }
+        body.fill .pdf-fit, body.fill .vposter, body.fill .vt-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+        body.fill .vrow { flex: 1 1 0; height: auto !important; }
+        body.fill .vt, body.fill .vf, body.fill .wflow { flex: 1 1 auto; align-content: space-between; }
+      }
+      /* Word clouds wrap as flex lines, so their lines can spread down a printed page. */
+      .pdf-fit .vf, .pdf-fit .wflow { display: flex; flex-wrap: wrap; align-items: baseline; }
+      /* The poster is three times the screen: the title and key scale with it. */
+      body.pdf-poster .pdf-head { border-bottom-width: 3px; padding-bottom: 30px; margin-bottom: 48px; gap: 18px; }
+      body.pdf-poster .pdf-titles { gap: 96px; }
+      body.pdf-poster .pdf-titles h1 { font-size: 48px; }
+      body.pdf-poster .pdf-head .lens-key { margin-top: 12px; font-size: calc(var(--label) * 3); gap: 12px 48px; }
+      body.pdf-poster .pdf-head .lens-key i { width: 27px; height: 27px; margin-right: 18px; vertical-align: -3px; }
+      html, body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { padding: 0; }
+      .pdf-head { border-bottom: 1px solid var(--ink); padding-bottom: 10px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+      .pdf-head h1 { font-family: var(--title); font-size: 20px; line-height: 1.1; text-transform: uppercase; }
+      .pdf-titles { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
+      .pdf-titles h1 { flex: 1 1 0; font-size: 16px; }
+      .pdf-titles h1 + h1 { text-align: right; }
+      .pdf-head .lens-key { margin-top: 4px; }
+      .lens-key { position: static !important; }
+      .cmp-col { height: auto !important; overflow: visible !important; }
+      .cmp-col-head { position: static; }
+      .wflow button { cursor: default; }
+      .vrow, .vt-cell { break-inside: avoid; }
+      .pdf-fit .vt { grid-template-columns: repeat(5, minmax(0, 1fr)); } /* visual 2: always five cells to a row */
+      .pdf-fit .vt, .pdf-fit .vf { border-bottom: 0; padding-block: 0; } /* the page margins do the spacing */
+      .pdf-fit .vposter { border-top: 0; } /* the title rule above is the only line */
+      /* Visual 1: the first row's own rule stands in for the title rule, so the first bar starts right on it,
+         and the last row gets a closing rule; both are drawn above the colored bars. */
+      .pdf-head:has(+ .pdf-fit .vposter) { margin-bottom: 0; border-bottom: 0; }
+      .pdf-fit .vrow:last-child { border-bottom: 0; }
+      .pdf-fit .vrow:last-child::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink); z-index: 1; }
+      .vrow.one-line .vlab { flex-direction: row; gap: 8px; top: 50%; transform: translateY(-50%); }
+    </style><\/head>
+    <body data-cat="${catOf(a) ?? ""}"${visual ? ` class="pdf-poster"` : ""}>${head}${visual ? `<div class="pdf-fit">${doc.innerHTML}</div><div class="pdf-end"></div>` : doc.innerHTML}<\/body><\/html>`;
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  // Laid out at the page's print width, off screen, so a visual can be measured before it is fitted.
+  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${page.w}px;height:${page.h}px;border:0;visibility:hidden`;
+  frame.srcdoc = html;
+  frame.onload = async () => {
+    const w = frame.contentWindow;
+    try { await w.document.fonts.ready; } catch {}
+    if (visual) fitPdfVisual(w.document);
+    w.addEventListener("afterprint", () => setTimeout(() => frame.remove(), 500));
+    setTimeout(() => frame.remove(), 600000);
+    w.focus(); w.print();
+  };
+  document.body.appendChild(frame);
+  toast("Choose “Save as PDF” in the print dialog");
+}
+
+async function saveFile(filename, data) {
+  let downloads = null;
+  try { downloads = window.claude && claude.use ? await claude.use("downloads") : null; } catch {}
+  if (downloads) {
+    try { await downloads.save({ filename, data }); toast(`Exported ${filename}`); markExported(); }
+    catch (e) { if (e && e.code !== "declined") toast(e.code === "unavailable" ? "Export isn’t available in this view" : "Export failed. Try again"); }
+    return;
+  }
+  if (window.top === window) {
+    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast(`Exported ${filename}`); markExported();
+  } else toast("Export isn’t available in this view");
+}
+function markExported() { state.exported = true; }
+function posterName() {
+  const arts = vizSourceArticles();
+  const slug = arts.map(a => title(a).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 28)).join("-vs-") || "poster";
+  return `research-${state.viz.mode}-${slug}`;
+}
+
+/* ---------- Navigation helpers ---------- */
+function openWsArticle(id, stage = "article") {
+  state.activeId = id;
+  state.stage = stage;
+  state.mode = "workspace";
+  try { history.replaceState(null, "", "#workspace"); } catch {}
+  renderAll();
+}
+function startViz(source, tab) {
+  state.viz.source = source;
+  state.viz.selected = null;
+  state.exported = false;
+  state.vizTab = tab || "visualize";
+  if (source.type === "pair") state.viz.layout = "split";
+  else if (state.viz.layout === "split") state.viz.layout = "grid";
+  state.stage = "viz";
+  state.mode = "workspace";
+  renderAll();
+  window.scrollTo({ top: $("#ws-body").offsetTop - 16 });
+  document.fonts && document.fonts.load(`700 40px Archivo`).then(() => { if (state.stage === "viz") drawPoster(); });
+}
+
+async function handlePdf(file, target) {
+  const status = $("#pdf-status");
+  if (!file) return;
+  if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) { status.textContent = "That file isn’t a PDF. Choose a .pdf file."; return; }
+  status.textContent = `Reading ${file.name}…`;
+  try {
+    const r = await pdfToText(file);
+    if (r.text.replace(/\s/g, "").length < 40) {
+      status.textContent = "No selectable text found, so this looks like a scan. Loading text recognition…";
+      try {
+        const o = await pdfOcr(file, (p, n, f) => { status.textContent = `Scanning page ${p} of ${n}… ${Math.round(f * 100)}%`; });
+        r.text = o.text; r.scanned = true;
+      } catch (e) {
+        console.error(e);
+        status.textContent = "Couldn’t scan this PDF. Check your connection, or paste the text instead.";
+        return;
+      }
+      if (r.text.replace(/\s/g, "").length < 40) { status.textContent = "No readable text found in this scan. Paste the text instead."; return; }
+    }
+    r.text = cleanPdfText(r.text);
+    if (target) {
+      updateArticle(target, { text: r.text, pages: r.pages, source: target.source === "archive" ? "archive" : "pdf", title: target.title || r.title, author: target.author || r.author });
+      target._words = undefined;
+      finishAttach(target);
+    } else {
+      const a = addToWorkspace({ title: r.title || file.name.replace(/\.pdf$/i, ""), author: r.author, text: r.text, pages: r.pages, source: "pdf" });
+      state.addOpen = false;
+      toast(r.scanned ? `Added ${title(a)} from a scan. Check the text for errors` : `Added ${title(a)}`);
+      openWsArticle(a.id);
+    }
+  } catch (e) {
+    console.error(e);
+    status.textContent = "Couldn’t read that PDF. Try another file, or paste the text instead.";
+  }
+}
+function finishAttach(a) {
+  toast("Text saved");
+  if (state.returnTo === "compare" && state.pair) { state.stage = "compare"; state.returnTo = null; renderAll(); return; }
+  state.returnTo = null;
+  openWsArticle(a.id, "article");
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-action]");
+  const termEl = e.target.closest("#poster text.t");
+  if (termEl) { state.viz.selected = termEl.dataset.term; drawPoster(); renderSelection(); return; }
+  if (e.target.closest("#poster") && !t) { if (state.viz.selected) { state.viz.selected = null; drawPoster(); renderSelection(); } return; }
+  if (!t || t.dataset.locked) return;
+  const id = t.dataset.id;
+  switch (t.dataset.action) {
+    case "nav": state.detailId = null; setMode(t.dataset.mode); break;
+    // Article squares skip the side panel and open the full article view.
+    case "open-panel": closePanel(false); state.detailId = id; lens.focus = null; renderBrowse(); window.scrollTo({ top: 0 }); break;
+    case "panel-close": closePanel(); break;
+    case "panel-step": { const a = getCurated(state.panelId); openPanel(curatedId(a.ci, a.n + +t.dataset.dir), false); break; }
+    case "open-detail": closePanel(false); state.detailId = id; lens.focus = null; renderBrowse(); window.scrollTo({ top: 0 }); break;
+    case "detail-step": { const a = getCurated(state.detailId); state.detailId = curatedId(a.ci, a.n + +t.dataset.dir); lens.focus = null; renderBrowse(); break; }
+    case "back-archive": { const back = state.detailId; state.detailId = null; renderBrowse(); $(`.art[data-id="${back}"]`)?.scrollIntoView({ block: "center", inline: "nearest" }); break; }
+    case "collect": {
+      // Toggles: a second click takes the article back out of the workspace.
+      const copy = wsCopyOf(id);
+      if (copy) { removeArticle(copy.id); toast(`Removed ${shortLabel(getCurated(id))} from workspace`); }
+      else collectCurated(id);
+      renderAll();
+      break;
+    }
+    case "lens": {
+      lens.tab = t.dataset.tab; lens.focus = null; renderLens();
+      // Start the new view where the tab bar locks in place, not at the old scroll depth.
+      const bar = $("#lens-bar", lensRoot()), box = $("#lens", lensRoot()), stage = state.mode === "workspace" ? $("#stage") : null;
+      if (stage && stage.scrollHeight > stage.clientHeight) {
+        // Workspace on desktop: the article scrolls inside the stage.
+        const start = box.getBoundingClientRect().top - stage.getBoundingClientRect().top + stage.scrollTop - bar.offsetHeight - parseFloat(getComputedStyle(bar).top);
+        if (stage.scrollTop > start) stage.scrollTop = start;
+      } else {
+        const start = box.getBoundingClientRect().top + scrollY - bar.offsetHeight - parseFloat(getComputedStyle(bar).top);
+        if (scrollY > start) window.scrollTo({ top: start });
+      }
+      break;
+    }
+    case "lens-focus": lens.focus = lens.focus === t.dataset.term ? null : (t.dataset.term || null); renderLens(); break;
+    case "lens-hl": lens.hl = t.dataset.val; renderLens(); break;
+    case "lens-cmp-view": lens.cmpView = t.dataset.val; renderLens(); break;
+    case "lens-pdf": exportLensPdf(); break;
+    case "vt-pick": VT.sel = VT.sel === t.dataset.w ? null : t.dataset.w; vtRefresh(); break;
+    case "toggle-compare-c": toggleCompareCurated(id); break;
+    case "toggle-compare": toggleCompare(id); break;
+    case "goto-ws-article": state.detailId = null; openWsArticle(id); break;
+    case "compare-go": {
+      if (state.compareSel.length !== 2) return;
+      state.pair = state.compareSel.map(resolveForCompare);
+      state.stage = "compare"; state.activeId = null;
+      closePanel(false); state.detailId = null;
+      setMode("workspace");
+      break;
+    }
+    case "compare-close": state.stage = "empty"; state.pair = null; renderWorkspace(); break;
+    case "collect-attach": {
+      const a = collectCurated(id);
+      state.pair = state.pair.map(p => p === id ? a.id : p);
+      state.compareSel = state.compareSel.map(p => p === id ? a.id : p);
+      state.activeId = a.id; state.returnTo = t.dataset.return || null; state.stage = "attach"; renderAll();
+      break;
+    }
+    case "add-toggle": goTab("collect"); break;
+    case "tab": goTab(t.dataset.tab); break;
+    case "pick-for": {
+      const kind = state.pickFor;
+      if (kind === "analyze") openWsArticle(id, "analysis");
+      else startViz({ type: "single", id }, kind);
+      break;
+    }
+    case "pick-pair": startViz({ type: "pair", a: resolveForCompare(state.compareSel[0]), b: resolveForCompare(state.compareSel[1]) }, state.pickFor); break;
+    case "add-tab": state.addTab = t.dataset.tab; renderWorkspace(); break;
+    case "ws-open": lens.focus = null; openWsArticle(id); break;
+    case "ws-remove": {
+      const a = getArticle(id);
+      removeArticle(id); toast(`Removed ${title(a)} from library`); renderAll();
+      break;
+    }
+    case "attach": state.activeId = id; state.returnTo = t.dataset.return || null; state.stage = "attach"; renderAll(); break;
+    case "attach-cancel": state.stage = state.returnTo === "compare" && state.pair ? "compare" : "article"; state.returnTo = null; renderWorkspace(); break;
+    case "analyze": openWsArticle(id, "analysis"); window.scrollTo({ top: $("#ws-body").offsetTop - 16 }); break;
+    case "viz-single": startViz({ type: "single", id }); break;
+    case "viz-pair": startViz({ type: "pair", a: state.pair[0], b: state.pair[1] }); break;
+    case "viz-word": startViz({ type: "single", id }); state.viz.selected = t.dataset.term; drawPoster(); renderSelection(); break;
+    case "viz-back": {
+      const s = state.viz.source;
+      if (s.type === "pair") { state.pair = [s.a, s.b]; state.stage = "compare"; }
+      else { state.activeId = s.id; state.stage = "analysis"; }
+      renderWorkspace();
+      break;
+    }
+    case "viz-set": {
+      const k = t.dataset.key, val = t.dataset.val;
+      state.viz[k] = (k === "upper" || k === "guides") ? val === "true" : val;
+      if (k === "mode") state.viz.selected = null;
+      $$(`[data-action="viz-set"][data-key="${k}"]`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.val === val)));
+      drawPoster(); renderSelection();
+      break;
+    }
+    case "viz-pick": state.viz.selected = t.dataset.term; drawPoster(); renderSelection(); break;
+    case "viz-clear": state.viz.selected = null; drawPoster(); renderSelection(); break;
+    case "export-png": {
+      const c = drawCanvas(lastLayout || posterLayout(), 2);
+      c.toBlob(b => b ? saveFile(posterName() + ".png", b) : toast("Export failed. Try again"), "image/png");
+      break;
+    }
+    case "export-svg": saveFile(posterName() + ".svg", new Blob([posterSVG(lastLayout || posterLayout(), true)], { type: "image/svg+xml" })); break;
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("#panel").classList.contains("open")) closePanel();
+  const termEl = e.target.closest && e.target.closest("#poster text.t");
+  if (termEl && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); state.viz.selected = termEl.dataset.term; drawPoster(); renderSelection(); }
+});
+
+document.addEventListener("input", e => {
+  const k = e.target.dataset && e.target.dataset.viz;
+  if (!k) return;
+  state.viz[k] = k === "spacing" ? parseFloat(e.target.value) : parseInt(e.target.value, 10);
+  drawPoster();
+});
+
+// Own articles are renamed by editing the heading itself; Enter or leaving it saves.
+document.addEventListener("focusout", e => {
+  const h = e.target.closest && e.target.closest("[data-edit-title]");
+  if (!h) return;
+  const a = getArticle(h.dataset.editTitle);
+  const v = h.textContent.replace(/\s+/g, " ").trim();
+  if (!a || a.title === v) return;
+  updateArticle(a, { title: v });
+  $("#ws-body .lib") && ($("#ws-body .lib").innerHTML = libraryHTML());
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.closest && e.target.closest("[data-edit-title]")) { e.preventDefault(); e.target.blur(); }
+});
+
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.edit) {
+    const a = getArticle(el.dataset.id);
+    if (a && a[el.dataset.edit] !== el.value.trim()) {
+      updateArticle(a, { [el.dataset.edit]: el.value.trim() });
+      const h = $("#stage h2");
+      if (h && el.dataset.edit === "title") h.textContent = title(a);
+      $("#ws-body .lib") && ($("#ws-body .lib").innerHTML = libraryHTML());
+      renderTray();
+    }
+  }
+  if (el.id === "lens-cmp") { lens.cmp = el.value; renderLens(); }
+  if (el.id === "pdf-input") handlePdf(el.files[0], null);
+  if (el.id === "attach-pdf") handlePdf(el.files[0], getArticle(state.activeId));
+});
+
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === "form-text") {
+    const a = addToWorkspace({ title: $("#txt-title").value.trim(), author: $("#txt-author").value.trim(), text: $("#txt-text").value, source: "text" });
+    state.addOpen = false; toast(`Added ${title(a)}`); openWsArticle(a.id);
+  } else if (f.id === "form-url") {
+    const url = $("#url-url").value.trim();
+    let host = "";
+    try { host = new URL(url).hostname.replace(/^www\./, ""); } catch {}
+    const a = addToWorkspace({ title: $("#url-title").value.trim() || host, author: $("#url-author").value.trim(), url, text: $("#url-text").value, source: "url" });
+    state.addOpen = false; toast(`Added ${title(a)}`); openWsArticle(a.id);
+  } else if (f.id === "form-attach") {
+    const a = getArticle(state.activeId);
+    const text = $("#attach-text").value;
+    if (text.trim().length < 40) { $("#pdf-status").textContent = "Paste at least a few sentences to analyze."; return; }
+    updateArticle(a, { text });
+    a._words = undefined;
+    finishAttach(a);
+  }
+});
+
+["dragover", "dragleave", "drop"].forEach(type => document.addEventListener(type, e => {
+  const drop = e.target.closest && e.target.closest("#drop");
+  if (!drop) return;
+  e.preventDefault();
+  drop.classList.toggle("over", type === "dragover");
+  if (type === "drop") handlePdf(e.dataTransfer.files[0], state.stage === "attach" ? getArticle(state.activeId) : null);
+}));
+
+/* ---------- Boot ---------- */
+buildRows();
+document.fonts.ready.then(fitCovers);
+let coverW = 0;
+new ResizeObserver(() => { const w = $(".sq.cover")?.clientWidth || 0; if (w !== coverW) { coverW = w; fitCovers(); } }).observe(rowsEl);
+const initial = location.hash.replace("#", "");
+state.mode = ["workspace", "about"].includes(initial) ? initial : "browse";
+renderAll();
+store.init().then(rows => {
+  state.ws = (rows || []).sort((a, b) => String(a.added).localeCompare(String(b.added)));
+  // The sample texts were retired; clear any copies saved in earlier sessions.
+  state.ws.filter(a => a.source === "sample").forEach(a => removeArticle(a.id));
+  renderAll();
+});
+</script>
+
+</body>
+</html>
