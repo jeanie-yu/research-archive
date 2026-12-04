@@ -2971,6 +2971,31 @@ galleryRows.forEach(row => {
   el.addEventListener("pointerup", end);
   el.addEventListener("pointercancel", end);
 });
+// Left and right arrows slide the row one poster at a time, easing; held keys keep it going.
+function glideRow(row, dx) {
+  const g = row.glide || (row.glide = { from: 0, to: 0, t0: 0, raf: 0 });
+  const el = row.el;
+  // Re-aim from where it is now, so repeated presses add up and stay smooth.
+  g.from = el.scrollLeft - row.shift;
+  g.to = (g.raf ? g.to : g.from) + dx;
+  g.t0 = performance.now();
+  if (g.raf) return;
+  const step = t => {
+    const k = Math.min(1, Math.max(0, (t - g.t0) / 380)), e = 1 - Math.pow(1 - k, 3);
+    el.scrollLeft = g.from + (g.to - g.from) * e + row.shift; // follow posters added or trimmed mid-glide
+    g.raf = k < 1 ? requestAnimationFrame(step) : 0;
+  };
+  g.raf = requestAnimationFrame(step);
+}
+document.addEventListener("keydown", e => {
+  if (state.mode !== "gallery" || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]"))) return;
+  const row = galleryRows[0];
+  if (!row || !row.el.firstElementChild) return;
+  e.preventDefault();
+  hideArtHover();
+  glideRow(row, (e.key === "ArrowRight" ? 1 : -1) * tileSpan(row));
+});
 // Hover: the poster opens larger on top of the wall, with the article title at the pointer, as on Browse.
 galleryEl.addEventListener("pointermove", e => {
   const el = e.target.closest(".g-item");
