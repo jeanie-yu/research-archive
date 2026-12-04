@@ -174,12 +174,54 @@ h1, h2, h3, p { margin: 0; }
 .art-side { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
 .num { font-family: var(--title); font-size: 13px; font-variant-numeric: tabular-nums; text-underline-offset: 3px; padding: 1px 3px 0; margin-left: -3px; line-height: 1.25; }
 .art:focus-visible .sq { transform: scale(1.08); }
-.art-zoom { position: fixed; z-index: 59; pointer-events: none; transform: scale(0.334); opacity: 0; transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out, left 320ms cubic-bezier(0.22, 1, 0.36, 1), top 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.art-zoom { position: fixed; z-index: 59; pointer-events: none; transform: scale(var(--from, 0.334)); opacity: 0; transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out, left 320ms cubic-bezier(0.22, 1, 0.36, 1), top 320ms cubic-bezier(0.22, 1, 0.36, 1); }
 .art-zoom.open { transform: scale(1); opacity: 1; }
 .art-zoom .sq { width: 100%; height: 100%; }
 /* Hover label: the article title in a button-style box that follows the pointer */
 .art-tip { position: fixed; z-index: 60; pointer-events: none; max-width: 320px; background: var(--bg); border: 1px solid var(--ink); padding: 7px 11px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.3; }
 .art-tip .ws { background: var(--neon-yellow); padding: 1px 3px; margin-left: -3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* Gallery: full bleed under the top bar, three rows that each slide and loop on their own. Each tile is an
+   article's PDF export (word frequency, or compare visual 1–3 with another article), laid out at the export's
+   24 × 36 in poster size and scaled down to the tile; --s is that scale, set from the tile width in JS. */
+body.gallery-fixed { height: 100dvh; overflow: hidden; }
+body.gallery-fixed .page { height: 100dvh; display: flex; flex-direction: column; padding-bottom: 0; }
+body.gallery-fixed .top { margin-bottom: 16px; }
+body.gallery-fixed #view-gallery { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gallery { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; width: 100vw; margin-inline: calc(50% - 50vw); padding-bottom: 12px; }
+.g-row { flex: 1 1 0; min-height: 0; display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.g-row::-webkit-scrollbar { display: none; }
+.g-row.dragging { cursor: grabbing; }
+.g-row.dragging .g-item { pointer-events: none; }
+.g-item { position: relative; display: block; flex: none; height: 100%; aspect-ratio: 2 / 3; overflow: hidden; background: #fff; outline: 1px solid var(--hair); outline-offset: -1px; transition: outline-color 160ms; content-visibility: auto; contain-intrinsic-size: auto 200px auto 300px; }
+.g-item:hover { outline-color: var(--ink); }
+.g-item.in-ws::after { content: ""; position: absolute; inset: 1px; border: 4px solid var(--neon-yellow); pointer-events: none; z-index: 1; }
+.g-item:focus-visible { outline: 1px solid var(--ink); outline-offset: -1px; }
+.g-item > .gp { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(var(--s, 0.1)); pointer-events: none; }
+/* The poster page: 24 × 36 in at 96 px per inch, with the export's half-inch margin. */
+.gp { width: 2304px; height: 3456px; padding: 48px; background: #fff; }
+.gp-body { position: relative; width: 2208px; }
+.gp-body.fill { height: 3352px; display: flex; flex-direction: column; overflow: hidden; }
+.gp-body.fill .pdf-head, .gp-body.fill .pdf-end { flex: none; }
+.gp-body.fill .pdf-fit, .gp-body.fill .vposter, .gp-body.fill .vt-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.gp-body.fill .vrow { flex: 1 1 0; height: auto !important; }
+.gp-body.fill .vt, .gp-body.fill .vf, .gp-body.fill .wflow { flex: 1 1 auto; align-content: space-between; }
+.gp .pdf-fit .vf, .gp .pdf-fit .wflow { display: flex; flex-wrap: wrap; align-items: baseline; }
+.gp .pdf-head { border-bottom: 3px solid var(--ink); padding-bottom: 30px; margin-bottom: 48px; display: flex; flex-direction: column; gap: 18px; }
+.gp .pdf-head h1 { font-family: var(--title); line-height: 1.1; text-transform: uppercase; }
+.gp .pdf-titles { display: flex; justify-content: space-between; align-items: flex-start; gap: 96px; }
+.gp .pdf-titles h1 { flex: 1 1 0; font-size: 48px; }
+.gp .pdf-titles h1 + h1 { text-align: right; }
+.gp .pdf-head .lens-key { position: static; margin-top: 12px; font-size: calc(var(--label) * 3); gap: 12px 48px; }
+.gp .pdf-head .lens-key i { width: 27px; height: 27px; margin-right: 18px; vertical-align: -3px; }
+.gp .pdf-fit .vt { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.gp .pdf-fit .vt, .gp .pdf-fit .vf { border-bottom: 0; padding-block: 0; }
+.gp .pdf-fit .vposter { border-top: 0; }
+.gp .pdf-head:has(+ .pdf-fit .vposter) { margin-bottom: 0; border-bottom: 0; }
+.gp .pdf-fit .vrow:last-child { border-bottom: 0; }
+.gp .pdf-fit .vrow:last-child::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink); z-index: 1; }
+.gp .vrow.one-line .vlab { flex-direction: row; gap: 8px; top: 50%; transform: translateY(-50%); }
+.gp-measure { position: fixed; left: -100000px; top: 0; visibility: hidden; pointer-events: none; }
+.art-zoom .g-item { width: 100%; height: 100%; outline-color: var(--ink); }
 .art:focus-visible { outline: none; }
 .art:focus-visible .sq { outline: 1px solid var(--ink); outline-offset: 3px; }
 .art.is-current .num { text-decoration: underline; text-decoration-thickness: 2px; font-weight: 700; }
@@ -561,6 +603,8 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; background: v
     <nav class="nav" aria-label="Mode">
       <button type="button" data-action="nav" data-mode="browse" id="nav-browse">Browse</button>
       <span class="mute" aria-hidden="true">/</span>
+      <button type="button" data-action="nav" data-mode="gallery" id="nav-gallery">Gallery</button>
+      <span class="mute" aria-hidden="true">/</span>
       <button type="button" data-action="nav" data-mode="workspace" id="nav-workspace">Workspace<sup id="ws-count" class="tnum"></sup></button>
     </nav>
     <nav class="nav nav-about" aria-label="About">
@@ -582,6 +626,13 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; background: v
       </footer>
     </div>
     <div id="browse-detail" hidden></div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="view-gallery" hidden aria-label="Gallery">
+    <div class="gallery" id="gallery">
+      <div class="g-row" aria-label="Posters. Scroll sideways to see more."></div>
+    </div>
   </section>
 
   <!-- WORKSPACE -->
@@ -728,6 +779,7 @@ const state = {
   addOpen: false,
   addTab: "pdf",
   exported: false,
+  fromGallery: false,    // the open article was reached from the gallery, so its back link returns there
   viz: { source: null, mode: "frequency", layout: "grid", terms: 36, contrast: 5, weight: 60, width: 3, tracking: 0, spacing: 1.1, upper: true, guides: true, selected: null },
 };
 
@@ -1106,16 +1158,20 @@ function setMode(mode) {
 
 function renderAll() {
   $("#nav-browse").setAttribute("aria-current", state.mode === "browse" ? "page" : "false");
+  $("#nav-gallery").setAttribute("aria-current", state.mode === "gallery" ? "page" : "false");
   $("#nav-workspace").setAttribute("aria-current", state.mode === "workspace" ? "page" : "false");
   $("#nav-about").setAttribute("aria-current", state.mode === "about" ? "page" : "false");
   $("#ws-count").textContent = state.ws.length ? pad(state.ws.length) : "";
   $("#view-browse").hidden = state.mode !== "browse";
+  $("#view-gallery").hidden = state.mode !== "gallery";
   $("#view-workspace").hidden = state.mode !== "workspace";
   $("#view-about").hidden = state.mode !== "about";
   document.body.classList.toggle("ws-fixed", state.mode === "workspace");
+  document.body.classList.toggle("gallery-fixed", state.mode === "gallery");
   document.body.classList.toggle("detail-open", state.mode === "browse" && !!state.detailId);
   renderTray();
   if (state.mode === "browse") renderBrowse();
+  else if (state.mode === "gallery") renderGallery();
   else if (state.mode === "about") renderAbout();
   else renderWorkspace();
 }
@@ -1216,26 +1272,31 @@ function hideArtHover() {
   if (!artTip.dataset.id) return;
   artTip.hidden = true;
   artTip.dataset.id = "";
+  artZoom.dataset.key = "";
   artZoom.classList.remove("open");
   artZoomTimer = setTimeout(() => { artZoom.hidden = true; }, 320);
 }
-rowsEl.addEventListener("pointermove", e => {
-  const el = e.target.closest(".art .sq")?.closest(".art");
-  if (!el || e.pointerType === "touch" || el.closest(".strip.dragging")) { hideArtHover(); return; }
-  const id = el.dataset.id;
-  if (artTip.dataset.id !== id) {
-    artTip.dataset.id = id;
+// key tells two hovers of the same article apart (a gallery article can sit on the wall more than once).
+function showArtHover(e, el, id, scale, key = id) {
+  if (artTip.dataset.id !== key) {
+    artTip.dataset.id = key;
     artTip.innerHTML = `<span class="${wsCopyOf(id) ? "ws" : ""}">${esc(title(getCurated(id)))}</span>`;
-    const sq = $(".sq", el), r = sq.getBoundingClientRect(), size = r.width * 3;
-    const left = Math.max(8, Math.min(r.left, innerWidth - size - 8));
-    const top = Math.max(8, Math.min(r.top, innerHeight - size - 8));
-    artZoom.replaceChildren(sq.cloneNode(true));
+  }
+  // No room to open it any larger: the title alone.
+  if (scale <= 1.15) { artZoom.classList.remove("open"); artZoom.hidden = true; artZoom.dataset.key = ""; }
+  else if (artZoom.dataset.key !== key) {
+    artZoom.dataset.key = key;
+    const r = el.getBoundingClientRect(), w = r.width * scale, h = r.height * scale;
+    const left = Math.max(8, Math.min(r.left, innerWidth - w - 8));
+    const top = Math.max(8, Math.min(r.top, innerHeight - h - 8));
+    artZoom.replaceChildren(el.cloneNode(true));
     artZoom.dataset.cat = getCurated(id).ci; // the zoom sits outside the row, so carry its highlight colours
     clearTimeout(artZoomTimer);
     // Already open: glide to the new square. Otherwise grow out of this square.
     const gliding = artZoom.classList.contains("open");
     if (!gliding) artZoom.style.transition = "none";
-    Object.assign(artZoom.style, { left: left + "px", top: top + "px", width: size + "px", height: size + "px", transformOrigin: `${r.left - left}px ${r.top - top}px` });
+    Object.assign(artZoom.style, { left: left + "px", top: top + "px", width: w + "px", height: h + "px", transformOrigin: `${r.left - left}px ${r.top - top}px` });
+    artZoom.style.setProperty("--from", (1 / scale).toFixed(3));
     if (!gliding) {
       artZoom.hidden = false;
       artZoom.offsetWidth;
@@ -1247,6 +1308,11 @@ rowsEl.addEventListener("pointermove", e => {
   const t = artTip.getBoundingClientRect();
   artTip.style.left = Math.min(e.clientX + 14, innerWidth - t.width - 8) + "px";
   artTip.style.top = Math.min(e.clientY + 18, innerHeight - t.height - 8) + "px";
+}
+rowsEl.addEventListener("pointermove", e => {
+  const el = e.target.closest(".art .sq")?.closest(".art");
+  if (!el || e.pointerType === "touch" || el.closest(".strip.dragging")) { hideArtHover(); return; }
+  showArtHover(e, $(".sq", el), el.dataset.id, 3);
 });
 rowsEl.addEventListener("pointerleave", hideArtHover);
 addEventListener("scroll", hideArtHover, { capture: true, passive: true });
@@ -1393,7 +1459,7 @@ function renderDetail() {
   $("#browse-detail").dataset.cat = a.ci;
   $("#browse-detail").innerHTML = `
     <div class="stage-head lbl detail-head">
-      <button type="button" class="link" data-action="back-archive">← Research archive</button>
+      <button type="button" class="link" data-action="back-archive">${state.fromGallery ? "← Gallery" : "← Research archive"}</button>
       <span>${pad(a.ci + 1)} — ${esc(c.title)} / Article ${pad(a.n)} of ${pad(c.count)}</span>
     </div>
     <div class="detail">
@@ -1470,14 +1536,7 @@ function renderLens() {
   const a = lensArticle();
   const bar = $("#lens-bar", lensRoot()), box = $("#lens", lensRoot());
   if (!a || !hasText(a) || !bar || !box) return;
-  const keys = {
-    text: "",
-    frequency: `${lens.hl === "both" || lens.hl === "words" ? `<span><i class="k-pink"></i>Words starting with ${[...hlWord(a)].join(" ")}</span>` : ""}${lens.hl === "both" || lens.hl === "letters" ? `<span><i class="k-green"></i>Letters ${[...hlWord(a)].join(" ")}</span>` : ""}<span>Size + tone = frequency</span><span>Uppercase = starts with ${[...hlWord(a)].join(" ")}</span>`, // only the colors the Both / Words / Letters / Off switch shows
-    keywords: `<span><i class="k-pink"></i>Keyword</span><span><i class="k-green"></i>Selected keyword</span>`,
-    phrases: `<span><i class="k-green"></i>Recurring phrase</span><span>Aligned on the phrase</span>`,
-    similar: `<span><i class="k-green"></i>Word shared with this article</span>`,
-    compare: `<span><i class="k-pink"></i>Only in this article</span><span><i class="k-cyan"></i>Only in compared article</span><span><i class="k-green"></i>In both</span>`,
-  };
+  const keys = lensKeys(a);
   bar.innerHTML = `<div class="actions" role="tablist" style="gap:8px">${LENSES.map(([k, l]) => `<button type="button" class="btn${lens.tab === k ? " primary" : ""}" role="tab" aria-selected="${lens.tab === k}" data-action="lens" data-tab="${k}">${l}</button>`).join("")}</div>
     ${keys[lens.tab] ? `<div class="lens-key">${keys[lens.tab]}</div>` : ""}`;
   box.innerHTML = { text: () => readerHTML(a, null), frequency: lensFrequency, keywords: lensKeywords, phrases: lensPhrases, similar: lensSimilar, compare: lensCompare }[lens.tab](a);
@@ -1485,6 +1544,17 @@ function renderLens() {
   syncCompareScroll();
   vtMount();
   vfMount();
+}
+// The color key for each lens; the PDF export and the gallery posters carry it too.
+function lensKeys(a) {
+  return {
+    text: "",
+    frequency: `${lens.hl === "both" || lens.hl === "words" ? `<span><i class="k-pink"></i>Words starting with ${[...hlWord(a)].join(" ")}</span>` : ""}${lens.hl === "both" || lens.hl === "letters" ? `<span><i class="k-green"></i>Letters ${[...hlWord(a)].join(" ")}</span>` : ""}<span>Size + tone = frequency</span><span>Uppercase = starts with ${[...hlWord(a)].join(" ")}</span>`, // only the colors the Both / Words / Letters / Off switch shows
+    keywords: `<span><i class="k-pink"></i>Keyword</span><span><i class="k-green"></i>Selected keyword</span>`,
+    phrases: `<span><i class="k-green"></i>Recurring phrase</span><span>Aligned on the phrase</span>`,
+    similar: `<span><i class="k-green"></i>Word shared with this article</span>`,
+    compare: `<span><i class="k-pink"></i>Only in this article</span><span><i class="k-cyan"></i>Only in compared article</span><span><i class="k-green"></i>In both</span>`,
+  };
 }
 
 function lensFrequency(a) {
@@ -2491,8 +2561,9 @@ const PDF_PAGE = {
 // height still fits, laying out wider as they shrink (wider cells in visual 2, longer lines in the word clouds)
 // and larger when there is room. It always stays on one page. It is then marked to fill: when printed, the page is exactly one page tall and the visual
 // stretches to its foot (rows, lines and cells spread out), so the bottom margin always matches the top one,
-// whatever small differences the printer's layout brings.
-function fitPdfVisual(d) {
+// whatever small differences the printer's layout brings. quick (for the gallery's small posters) swaps the
+// exact search for a few guesses: a flowing visual's height grows with the square of the zoom.
+function fitPdfVisual(d, quick = false) {
   const P = PDF_PAGE.poster;
   const fit = d.querySelector(".pdf-fit"), end = d.querySelector(".pdf-end");
   const used = () => end.offsetTop - fit.offsetTop;
@@ -2511,6 +2582,13 @@ function fitPdfVisual(d) {
       return;
     }
     rows.forEach(r => { r.style.height = "13px"; r.classList.add("one-line"); });
+  }
+  if (quick) {
+    let z = 1;
+    for (let i = 0; i < 3; i++) z *= Math.sqrt(room() / Math.max(1, height(z)));
+    for (let i = 0; i < 8 && height(z) > room(); i++) z *= 0.97;
+    d.body.classList.add("fill");
+    return;
   }
   let lo = 0.05, hi = 20;
   for (let i = 0; i < 24; i++) { const z = (lo + hi) / 2; if (height(z) <= room()) lo = z; else hi = z; }
@@ -2700,6 +2778,213 @@ function finishAttach(a) {
   openWsArticle(a.id, "article");
 }
 
+/* ---------- Gallery ---------- */
+// The posters are the archive's own PDF exports: each article's word frequency, and a compare visual (1, 2 or 3)
+// with another archive article picked at random. Each is laid out once, off screen, exactly as the export lays
+// out its 24 × 36 in page, then shown scaled down. Every row slides and loops on its own; a new poster never
+// repeats the posters beside it in its row, nor an article already showing in the other two rows.
+const GP_W = 2304; // poster page width in CSS px (24 in)
+const GALLERY_CHUNK = 8, GALLERY_MAX = 32, GALLERY_NEAR = 6;
+const galleryEl = $("#gallery");
+const galleryRows = $$(".g-row", galleryEl).map(el => ({ el, shift: 0, busy: false }));
+const gpMeasure = document.createElement("div");
+gpMeasure.className = "gp-measure";
+gpMeasure.setAttribute("aria-hidden", "true");
+document.body.append(gpMeasure);
+let galleryPool = null, galleryReady = false, galleryScale = 0.1;
+const posterHTML = new Map(), posterQueue = [];
+
+function buildPool() {
+  const ids = CATEGORIES.flatMap((c, ci) => Array.from({ length: c.count }, (_, i) => curatedId(ci, i + 1))).filter(id => hasText(getCurated(id)));
+  const kinds = ["visual", "visual2", "visual3"];
+  return ids.flatMap(a => {
+    const others = ids.filter(b => b !== a && getCurated(b).ci !== getCurated(a).ci);
+    const b = others[Math.floor(Math.random() * others.length)];
+    return [{ key: "f:" + a, kind: "frequency", a }, { key: "c:" + a, kind: kinds[Math.floor(Math.random() * kinds.length)], a, b }];
+  });
+}
+
+// Lay out one poster the way exportLensPdf does, using the lens views themselves.
+function makePoster(p) {
+  const A = getCurated(p.a), B = p.b ? getCurated(p.b) : null;
+  const det = $("#browse-detail"), cat = det.dataset.cat;
+  const saved = { hl: lens.hl, focus: lens.focus, vt: { ...VT }, vf: vfCache };
+  lens.hl = "both"; lens.focus = null;
+  det.dataset.cat = A.ci; // the compare visuals read their highlight colours from here
+  let content, key;
+  try {
+    content = p.kind === "frequency" ? lensFrequency(A) : p.kind === "visual" ? compareVisualHTML(A, B, compareData(A, B)) : p.kind === "visual2" ? vtHTML(A, B) : vfHTML(A, B);
+    key = lensKeys(A)[p.kind === "frequency" ? "frequency" : "compare"];
+  } finally {
+    lens.hl = saved.hl; lens.focus = saved.focus; Object.assign(VT, saved.vt); vfCache = saved.vf;
+    if (cat === undefined) delete det.dataset.cat; else det.dataset.cat = cat;
+  }
+  gpMeasure.innerHTML = `<div class="gp" data-cat="${A.ci}"><div class="gp-body">
+      <div class="pdf-head"><div class="pdf-titles"><h1>${esc(title(A))}</h1>${B ? `<h1>${esc(title(B))}</h1>` : ""}</div><div class="lens-key">${key}</div></div>
+      <div class="pdf-fit">${content}</div><div class="pdf-end"></div>
+    </div></div>`;
+  const gp = gpMeasure.firstElementChild, body = $(".gp-body", gp);
+  // As in the export: no controls, notes or the visual's own title row; and nothing on the poster is clickable.
+  $$(".lens-sec, .note, .vhead, .seg, select", gp).forEach(el => el.remove());
+  $$("[id]", gp).forEach(el => el.removeAttribute("id"));
+  $$("[data-action]", gp).forEach(el => el.removeAttribute("data-action"));
+  $$("button", gp).forEach(el => el.setAttribute("tabindex", "-1"));
+  fitPdfVisual({ querySelector: s => body.querySelector(s), querySelectorAll: s => body.querySelectorAll(s), body }, true);
+  const html = gp.outerHTML;
+  gpMeasure.replaceChildren();
+  return html;
+}
+// Posters are laid out one at a time between frames, so the wall stays responsive while they arrive.
+function queuePoster(key) {
+  if (posterHTML.has(key) || posterQueue.includes(key)) return;
+  posterQueue.push(key);
+  if (posterQueue.length === 1) setTimeout(drainPosters, 0);
+}
+function drainPosters() {
+  if (!posterQueue.length) return;
+  // Posters on screen first, then the nearest ones.
+  const dist = k => Math.min(...$$(`.g-item[data-p="${k}"]`, galleryEl).map(el => { const r = el.getBoundingClientRect(); return r.right < 0 ? -r.right : r.left > innerWidth ? r.left - innerWidth : 0; }));
+  posterQueue.sort((x, y) => (dist(x) - dist(y)) || 0);
+  const key = posterQueue[0];
+  try { posterHTML.set(key, makePoster(galleryPool.find(p => p.key === key))); }
+  catch (e) { posterHTML.set(key, ""); console.error(e); }
+  $$(`.g-item[data-p="${key}"]:empty`, galleryEl).forEach(el => { el.innerHTML = posterHTML.get(key); });
+  posterQueue.shift();
+  if (posterQueue.length) setTimeout(drainPosters, 0);
+}
+
+function galleryTile(p) {
+  const A = getCurated(p.a);
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = "g-item" + (wsCopyOf(p.a) ? " in-ws" : "");
+  Object.assign(el.dataset, { action: "open-gallery", id: p.a, p: p.key });
+  el.setAttribute("aria-label", title(A) + (p.b ? ", compared with " + title(getCurated(p.b)) : ", word frequency"));
+  if (posterHTML.has(p.key)) el.innerHTML = posterHTML.get(p.key); else queuePoster(p.key);
+  return el;
+}
+// Articles showing in the other rows (on screen, with a screen to spare each side).
+function shownElsewhere(row) {
+  const ids = new Set(), w = innerWidth;
+  galleryRows.forEach(r => {
+    if (r === row) return;
+    $$(".g-item", r.el).forEach(el => { const b = el.getBoundingClientRect(); if (b.right > -w && b.left < 2 * w) ids.add(el.dataset.id); });
+  });
+  return ids;
+}
+// next is the poster it will sit beside: the two are never from the same category, nor the same kind of visual.
+function pickPoster(near, elsewhere, next) {
+  const nearKeys = new Set(near.map(p => p.key)), nearIds = new Set(near.flatMap(p => [p.a, p.b]));
+  const cat = p => getCurated(p.a).ci, nextCat = next ? cat(next) : -1, nextKind = next?.kind;
+  const tries = [
+    p => !nearKeys.has(p.key) && !nearIds.has(p.a) && !elsewhere.has(p.a),
+    p => !nearKeys.has(p.key) && !nearIds.has(p.a),
+    p => !nearKeys.has(p.key),
+    () => true,
+  ];
+  for (const ok of tries) {
+    const pool = galleryPool.filter(p => cat(p) !== nextCat && p.kind !== nextKind && ok(p));
+    if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
+  }
+  return galleryPool[Math.floor(Math.random() * galleryPool.length)];
+}
+const poolOf = el => galleryPool.find(p => p.key === el.dataset.p);
+const tileSpan = row => (row.el.firstElementChild?.offsetWidth || 0) + 12;
+
+// Add a run of posters at one end of a row and trim the far end, keeping the row's position steady.
+function extendRow(row, side) {
+  const tiles = [...row.el.children], atEnd = side === "end";
+  let near = (atEnd ? tiles.slice(-GALLERY_NEAR) : tiles.slice(0, GALLERY_NEAR)).map(poolOf);
+  const elsewhere = shownElsewhere(row), added = [];
+  for (let i = 0; i < GALLERY_CHUNK; i++) {
+    const p = pickPoster(near, elsewhere, atEnd ? near[near.length - 1] : near[0]);
+    added.push(galleryTile(p));
+    near = atEnd ? [...near.slice(1 - GALLERY_NEAR), p] : [p, ...near.slice(0, GALLERY_NEAR - 1)];
+  }
+  if (atEnd) {
+    row.el.append(...added);
+    while (row.el.children.length > GALLERY_MAX) { const w = tileSpan(row); row.el.firstElementChild.remove(); row.el.scrollLeft -= w; row.shift -= w; }
+  } else {
+    const before = row.el.scrollWidth;
+    row.el.prepend(...added.reverse());
+    const grew = row.el.scrollWidth - before;
+    row.el.scrollLeft += grew; row.shift += grew;
+    while (row.el.children.length > GALLERY_MAX) row.el.lastElementChild.remove();
+  }
+}
+function loopRow(row) {
+  if (row.busy || !row.el.firstElementChild) return;
+  row.busy = true;
+  const margin = tileSpan(row) * 3, el = row.el;
+  if (el.scrollLeft < margin) extendRow(row, "start");
+  else if (el.scrollLeft + el.clientWidth > el.scrollWidth - margin) extendRow(row, "end");
+  row.busy = false;
+}
+function buildGallery() {
+  galleryPool = buildPool();
+  if (!galleryPool.length) return;
+  galleryRows.forEach(row => {
+    row.el.append(galleryTile(pickPoster([], shownElsewhere(row))));
+    extendRow(row, "end");
+    extendRow(row, "start");
+  });
+}
+function renderGallery() {
+  if (!galleryReady) {
+    galleryReady = true;
+    // Posters are measured as they are laid out, so wait for their fonts first.
+    Promise.all([document.fonts.load('400 20px Archivo'), document.fonts.load('800 20px Archivo'), document.fonts.load('20px "Milling Triplex"')])
+      .catch(() => {}).then(() => { buildGallery(); sizeGallery(); });
+  }
+  $$(".g-item", galleryEl).forEach(el => el.classList.toggle("in-ws", !!wsCopyOf(el.dataset.id)));
+}
+// Scale the poster pages to the tile width (rows share one height).
+function sizeGallery() {
+  const tile = $(".g-item", galleryEl);
+  if (!tile || !tile.offsetWidth) return;
+  galleryScale = tile.offsetWidth / GP_W;
+  galleryEl.style.setProperty("--s", galleryScale);
+}
+new ResizeObserver(sizeGallery).observe(galleryEl);
+
+galleryRows.forEach(row => {
+  const el = row.el;
+  el.addEventListener("scroll", () => loopRow(row), { passive: true });
+  // A mouse wheel slides the row it is over; trackpads and touch already scroll sideways.
+  el.addEventListener("wheel", e => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    el.scrollLeft += e.deltaY;
+  }, { passive: false });
+  let startX = 0, startLeft = 0, startShift = 0, down = false, dragged = false;
+  el.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    down = true; dragged = false; startX = e.clientX; startLeft = el.scrollLeft; startShift = row.shift;
+  });
+  el.addEventListener("pointermove", e => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (!dragged && Math.abs(dx) > 5) { dragged = true; el.classList.add("dragging"); el.setPointerCapture(e.pointerId); hideArtHover(); }
+    if (dragged) el.scrollLeft = startLeft + (row.shift - startShift) - dx; // follow posters added or trimmed mid-drag
+  });
+  const end = () => { down = false; if (dragged) requestAnimationFrame(() => el.classList.remove("dragging")); };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+});
+// Hover: the poster opens larger on top of the wall, with the article title at the pointer, as on Browse.
+galleryEl.addEventListener("pointermove", e => {
+  const el = e.target.closest(".g-item");
+  if (!el || !el.firstElementChild || e.pointerType === "touch" || el.closest(".g-row.dragging")) { hideArtHover(); return; }
+  const r = el.getBoundingClientRect();
+  // Posters already fill the window's height, so they open only as far as the window allows.
+  const scale = Math.max(1, Math.min(2.4, (innerHeight - 16) / r.height, (innerWidth - 16) / r.width));
+  if (!el.dataset.key) el.dataset.key = Math.random().toString(36).slice(2);
+  showArtHover(e, el, el.dataset.id, scale, "g" + el.dataset.key);
+  artZoom.style.setProperty("--s", galleryScale * scale);
+});
+galleryEl.addEventListener("pointerleave", hideArtHover);
+galleryEl.addEventListener("click", hideArtHover);
+
 /* ---------- Events ---------- */
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-action]");
@@ -2709,14 +2994,18 @@ document.addEventListener("click", e => {
   if (!t || t.dataset.locked) return;
   const id = t.dataset.id;
   switch (t.dataset.action) {
-    case "nav": state.detailId = null; setMode(t.dataset.mode); break;
+    case "nav": state.detailId = null; state.fromGallery = false; setMode(t.dataset.mode); break;
+    // Gallery posters open the same full article view as Browse; its back link returns to the gallery.
+    case "open-gallery": state.fromGallery = true; state.detailId = id; lens.focus = null; setMode("browse"); break;
     // Article squares skip the side panel and open the full article view.
     case "open-panel": closePanel(false); state.detailId = id; lens.focus = null; renderBrowse(); window.scrollTo({ top: 0 }); break;
     case "panel-close": closePanel(); break;
     case "panel-step": { const a = getCurated(state.panelId); openPanel(curatedId(a.ci, a.n + +t.dataset.dir), false); break; }
     case "open-detail": closePanel(false); state.detailId = id; lens.focus = null; renderBrowse(); window.scrollTo({ top: 0 }); break;
     case "detail-step": { const a = getCurated(state.detailId); state.detailId = curatedId(a.ci, a.n + +t.dataset.dir); lens.focus = null; renderBrowse(); break; }
-    case "back-archive": { const back = state.detailId; state.detailId = null; renderBrowse(); $(`.art[data-id="${back}"]`)?.scrollIntoView({ block: "center", inline: "nearest" }); break; }
+    case "back-archive": { const back = state.detailId; state.detailId = null;
+      if (state.fromGallery) { state.fromGallery = false; setMode("gallery"); break; }
+      renderBrowse(); $(`.art[data-id="${back}"]`)?.scrollIntoView({ block: "center", inline: "nearest" }); break; }
     case "collect": {
       // Toggles: a second click takes the article back out of the workspace.
       const copy = wsCopyOf(id);
@@ -2891,7 +3180,7 @@ document.fonts.ready.then(fitCovers);
 let coverW = 0;
 new ResizeObserver(() => { const w = $(".sq.cover")?.clientWidth || 0; if (w !== coverW) { coverW = w; fitCovers(); } }).observe(rowsEl);
 const initial = location.hash.replace("#", "");
-state.mode = ["workspace", "about"].includes(initial) ? initial : "browse";
+state.mode = ["gallery", "workspace", "about"].includes(initial) ? initial : "browse";
 renderAll();
 store.init().then(rows => {
   state.ws = (rows || []).sort((a, b) => String(a.added).localeCompare(String(b.added)));
